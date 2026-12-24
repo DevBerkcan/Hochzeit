@@ -33,6 +33,10 @@ Den Inhalt von `server/` auf einen Webspace mit PHP 8.1+, `pdo_sqlite` und SSL l
 
 Der Preis lässt sich pro Paar festlegen, beim Anlegen oder später über „Preis“. Leer gilt der Standardpreis. Bei einem anderen Preis erscheint der allgemeine Zahlungslink nicht, dafür kann das Paar einen eigenen bekommen.
 
+**Anzahlung:** optional pro Paar. Anzahlung und Rest werden getrennt vermerkt, freigeschaltet wird erst nach dem Rest.
+
+**Laufzeit:** online bis 3 Monate nach der Feier, bei Verschiebung höchstens 12 Monate länger, Löschung spätestens 30 Tage danach. Der Betreiber-Bereich erinnert 14 Tage vor dem Ende und ab dem Ende, gelöscht wird immer von Hand. Eure eigene Einladung ist ausgenommen.
+
 Betreiber-Passwort vergessen: `BETREIBER_PASSWORT` in Vercel auf einen neuen Wert ändern und neu deployen, dann gilt auch die Wartezeit nach Fehlversuchen nicht mehr.
 
 Passwort eines Paares vergessen: neuen Zugangslink erstellen. Fotos liegen verkleinert in der Datenbank, rund 0,2 bis 0,5 MB pro Bild.
