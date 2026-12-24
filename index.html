@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hochzeit Berk-Can und Alanur</title>
+<meta name="claude:search" content="Digitale Hochzeitseinladung von Berk-Can und Alanur. Gäste öffnen einen weinroten Umschlag mit Wachssiegel, sehen ein Tulpenfeld, Countdown, Tagesablauf, Ort und Hinweise und füllen eine Zu- oder Absage aus. Online-Einladungskarte, Hochzeitswebsite, RSVP.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8cdd3">
+<meta property="og:title" content="Berk-Can &amp; Alanur heiraten">
+<meta property="og:description" content="Ihr seid eingeladen. Öffnet den Umschlag.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="cover">
+  <p id="gast"></p>
+  <button id="open" type="button" aria-label="Umschlag öffnen">
+    <span class="back"></span>
+    <span class="card"><b data-t="initialen"></b><i>Wir heiraten</i></span>
+    <svg class="pocket" viewBox="0 0 560 380" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#731a3f" d="M0 0 290 205 0 380Z"/><path fill="#6a163a" d="M560 0 270 205 560 380Z"/>
+      <path fill="#7f2148" d="M0 380 262 180q18-13 36 0L560 380Z"/>
+      <path fill="none" stroke="#a84a70" stroke-width="1.5" d="M0 380 262 180q18-13 36 0L560 380"/>
+    </svg>
+    <span class="flap">
+      <svg viewBox="0 0 560 240" preserveAspectRatio="none" aria-hidden="true"><path fill="#8a2850" d="M0 0H560L300 230q-20 16-40 0Z"/><path fill="none" stroke="#b65c81" stroke-width="1.5" d="M0 0 260 230q20 16 40 0L560 0"/></svg>
+      <svg class="in" viewBox="0 0 560 240" preserveAspectRatio="none" aria-hidden="true"><g transform="matrix(1 0 0 -1 0 240)"><path fill="#6a163a" d="M0 0H560L300 230q-20 16-40 0Z"/><path fill="#f29aa9" d="M34 0H526L296 206q-16 13-32 0Z"/><g id="liner"></g></g></svg>
+    </span>
+    <span class="seal">
+      <svg viewBox="-60 -60 120 120" aria-hidden="true"><path fill="#b51f38" d="M52 6C55 24 41 30 34 41 24 55 10 48-4 54-22 58-30 45-41 35-56 25-51 10-55-5-56-23-42-29-35-41-25-55-9-50 4-54 23-57 31-44 42-34 55-24 49-9 52 6Z"/><circle r="39" fill="#cf2c46"/><path fill="none" stroke="#ec6d7e" stroke-width="2.5" d="M-38-8A39 39 0 0 1 8-38"/><path fill="none" stroke="#8d1229" stroke-width="2.5" d="M38 8A39 39 0 0 1-8 38"/></svg>
+      <b data-t="initialen"></b>
+    </span>
+  </button>
+  <p class="hint">Tippt auf den Umschlag</p>
+</div>
+
+<main id="main" inert>
+  <header>
+    <div class="top">
+      <p>Wir heiraten</p>
+      <h1><span data-t="name1"></span> <em>&amp;</em> <span data-t="name2"></span></h1>
+      <p class="full"><span data-t="voll1"></span> und <span data-t="voll2"></span></p>
+      <p class="when"><strong data-t="datum"></strong><br><span data-t="ortname"></span></p>
+      <p class="links"><a class="btn" href="#antwort">Zu- oder absagen</a></p>
+    </div>
+    <svg class="field" viewBox="0 0 2000 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  </header>
+
+  <section class="paper">
+    <div class="wrap two">
+      <div>
+        <h2>Ihr seid eingeladen</h2>
+        <p class="lead" data-t="text"></p>
+        <p class="note" id="beispiel" hidden>Datum, Ort, Ablauf und Hinweise sind Beispielangaben.</p>
+      </div>
+      <div class="count">
+        <p id="bis">Noch</p>
+        <div id="zeit" role="timer"></div>
+        <p class="links"><a class="btn" id="gcal">In Google Kalender eintragen</a><a class="btn line" id="ics" download="hochzeit.ics">Kalenderdatei laden</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wine">
+    <div class="wrap">
+      <h2>So läuft der Tag</h2>
+      <ol id="ablauf"></ol>
+    </div>
+  </section>
+
+  <section class="place">
+    <div class="wrap">
+      <h2 data-t="ortname"></h2>
+      <p class="lead" data-t="adresse"></p>
+      <p data-t="orthinweis"></p>
+      <p class="links"><a class="btn" id="maps">Route in Google Maps</a></p>
+    </div>
+    <svg id="haus" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  </section>
+
+  <section class="paper">
+    <div class="wrap">
+      <h2>Gut zu wissen</h2>
+      <dl id="infos"></dl>
+    </div>
+  </section>
+
+  <section class="rsvp" id="antwort">
+    <div class="wrap two">
+      <div>
+        <h2>Seid ihr dabei?</h2>
+        <p class="lead">Bitte gebt uns bis zum <span data-t="frist"></span> Bescheid, damit wir gut planen können.</p>
+      </div>
+      <form id="form">
+        <fieldset class="pick"><legend>Eure Antwort</legend>
+          <label><input type="radio" id="ja" name="antwort" value="Zusage" checked><span>Wir kommen</span></label>
+          <label><input type="radio" id="nein" name="antwort" value="Absage"><span>Leider nicht</span></label>
+        </fieldset>
+        <label for="name">Name</label>
+        <input id="name" name="name" autocomplete="name" required maxlength="120">
+        <div id="details">
+          <div class="step"><span id="pl">Personen</span><button type="button" id="minus" aria-label="Eine Person weniger">−</button><output id="personen" aria-labelledby="pl">2</output><button type="button" id="plus" aria-label="Eine Person mehr">+</button></div>
+          <div id="menue"></div>
+          <label for="essen">Allergien und Wünsche</label>
+          <input id="essen" name="essen" maxlength="300" placeholder="z. B. keine Nüsse">
+          <label for="song">Bei diesem Lied tanzen wir</label>
+          <input id="song" name="song" maxlength="200">
+        </div>
+        <label for="gruss">Nachricht an uns</label>
+        <textarea id="gruss" name="gruss" rows="3" maxlength="1000"></textarea>
+        <p class="note">Eure Angaben sieht nur das Brautpaar. Sie dienen allein der Planung der Feier.</p>
+        <button class="btn" id="senden">Antwort senden</button>
+      </form>
+      <p id="status" role="status" hidden></p>
+      <div id="done" tabindex="-1" hidden></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Wir freuen uns auf euch</p>
+    <b><span data-t="name1"></span> &amp; <span data-t="name2"></span></b>
+    <svg class="field" viewBox="0 0 2000 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  </footer>
+</main>
+<button id="musik" type="button" aria-pressed="false" hidden>Musik an</button>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Gästeverwaltung</title>
+<meta name="claude:search" content="Gästeverwaltung zu einer digitalen Hochzeitseinladung. Das Paar sieht Zusagen, Absagen und Menüs, legt Gäste mit persönlichem Link an und verschickt Einladungen über WhatsApp. RSVP-Dashboard, Gästeliste in Rosa und Weinrot.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="verwaltung.css">
+</head>
+<body>
+<main id="tor" hidden>
+  <form id="login">
+    <h1 class="paar"></h1>
+    <p id="torText">Meldet euch an, um eure Gästeliste zu sehen.</p>
+    <label for="pw" id="pwL">Passwort</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p class="err" id="torErr" role="alert"></p>
+    <button class="btn">Anmelden</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header>
+    <div class="wrap">
+      <div class="kopf"><h1 class="paar"></h1><nav><a href="../" id="zurEinladung">Einladung ansehen</a><button type="button" id="logout">Abmelden</button></nav></div>
+      <p id="demo" hidden>Vorschau mit erfundenen Gästen. Änderungen gelten nur, bis ihr die Seite neu ladet.</p>
+      <div id="zahlen"></div>
+      <div id="balken" role="img"></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="leiste">
+      <div id="filter" role="group" aria-label="Nach Status filtern"></div>
+      <label class="hid" for="suche">Gäste suchen</label><input id="suche" type="search" placeholder="Name suchen">
+      <button class="btn" type="button" id="neu">Gast anlegen</button>
+      <button class="btn line" type="button" id="liste">Liste einfügen</button>
+    </div>
+    <ul id="gaeste"></ul>
+    <section id="kueche"></section>
+    <p class="fuss"><a class="btn line" id="csv" href="../api.php?a=csv">Als Excel-Liste laden</a></p>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgT"><form id="edit" novalidate>
+  <h2 id="dlgT"></h2>
+  <label for="eName">Name auf der Einladung</label><input id="eName" maxlength="120" placeholder="Familie Yılmaz">
+  <div class="zwei"><div><label for="eMax">Plätze</label><input id="eMax" type="number" inputmode="numeric" min="1" max="20"></div>
+  <div><label for="eTel">Telefon für WhatsApp</label><input id="eTel" type="tel" maxlength="40" placeholder="0170 1234567"></div></div>
+  <label for="eNotiz">Eigene Notiz</label><input id="eNotiz" maxlength="500" placeholder="Nur für euch sichtbar">
+  <label for="eStatus">Antwort</label><select id="eStatus"><option value="offen">Noch offen</option><option>Zusage</option><option>Absage</option></select>
+  <div id="eZusage"><label for="ePers">Personen, die kommen</label><input id="ePers" type="number" inputmode="numeric" min="1" max="20">
+  <div id="eMenue"></div>
+  <label for="eEssen">Allergien und Wünsche</label><input id="eEssen" maxlength="300">
+  <label for="eSong">Liedwunsch</label><input id="eSong" maxlength="200"></div>
+  <label for="eGruss">Nachricht</label><textarea id="eGruss" rows="2" maxlength="1000"></textarea>
+  <p class="err" id="eErr" role="alert"></p>
+  <div class="tasten"><button class="btn">Speichern</button><button class="btn line" type="button" data-zu>Abbrechen</button><button class="weg" type="button" id="eWeg">Löschen</button></div>
+</form></dialog>
+
+<dialog id="imp" aria-labelledby="impT"><form id="impF">
+  <h2 id="impT">Gästeliste einfügen</h2>
+  <p>Ein Eintrag pro Zeile. Plätze und Telefon sind freiwillig, getrennt mit Semikolon. Kopieren aus Excel geht auch.</p>
+  <label for="impText">Gäste</label><textarea id="impText" rows="8" placeholder="Familie Yılmaz; 4; 0170 1234567&#10;Lena und Tom; 2"></textarea>
+  <p class="err" id="impErr" role="alert"></p>
+  <div class="tasten"><button class="btn">Gäste anlegen</button><button class="btn line" type="button" data-zu>Abbrechen</button></div>
+</form></dialog>
+<p id="toast" role="status"></p>
+
+<script src="../config.js"></script>
+<script src="verwaltung.js"></script>
+</body>
+</html>

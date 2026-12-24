@@ -1,0 +1,50 @@
+// Alles, was sich von Paar zu Paar ändert, steht in dieser Datei.
+window.EINLADUNG = {
+  // true zeigt den Hinweis "Beispielangaben" an. Auf false setzen, sobald alles stimmt.
+  beispiel: true,
+
+  person1: { vorname: "Berk-Can", nachname: "Atesoglu" },
+  person2: { vorname: "Alanur", nachname: "Millihuzin" },
+
+  // Lokale Zeit am Ort der Feier (Deutschland: +02:00 im Sommer, +01:00 im Winter)
+  beginn: "2027-08-28T14:00:00+02:00",
+  ende: "2027-08-29T02:00:00+02:00",
+
+  ort: {
+    name: "Gut Rosenhain",
+    adresse: "Lindenallee 12, 12345 Musterstadt",
+    hinweis: "Parkplätze findet ihr direkt am Gutshof. Für die Rückfahrt stehen ab 23 Uhr Taxis bereit.",
+  },
+
+  text: "Wir haben uns gefunden, und jetzt sagen wir Ja. Diesen Tag möchten wir mit den Menschen verbringen, die uns am Herzen liegen. Feiert mit uns, lacht mit uns und tanzt mit uns bis in die Nacht.",
+
+  ablauf: [
+    ["14:00", "Empfang", "Ankommen, anstoßen, umarmen"],
+    ["15:00", "Trauung", "Im Garten unter den Linden"],
+    ["16:30", "Kaffee und Torte", "Dazu Fotos mit euch allen"],
+    ["18:30", "Abendessen", "Lange Tafeln, gutes Essen"],
+    ["21:00", "Party", "Erster Tanz, dann gehört die Fläche euch"],
+  ],
+
+  infos: [
+    ["Dresscode", "Festlich und sommerlich. Weiß überlassen wir der Braut.", ["#5b1030", "#d9304c", "#f29aa9", "#f7c948", "#47704a"]],
+    ["Anreise", "Mit dem Auto über die B1 bis zur Lindenallee. Vom Bahnhof Musterstadt fährt um 13:15 Uhr ein Shuttle."],
+    ["Übernachten", "Im Hotel am Markt ist bis Ende Mai ein Kontingent reserviert. Nennt bei der Buchung einfach unsere Namen."],
+    ["Geschenke", "Euer Kommen ist das schönste Geschenk. Wer uns trotzdem etwas schenken möchte: Wir sparen auf unsere Hochzeitsreise."],
+    ["Kinder", "Eure Kinder sind herzlich willkommen. Gebt sie bitte bei der Anmeldung mit an."],
+    ["Fotos", "Während der Trauung bleiben die Handys in der Tasche. Danach freuen wir uns über jedes Bild."],
+  ],
+
+  rsvp: {
+    bis: "2027-06-30",
+    maxPersonen: 6,
+    // Einer der drei Wege reicht. Der erste ausgefüllte gewinnt.
+    endpoint: "api.php",   // Gästeverwaltung. Leer lassen, wenn der Webspace kein PHP kann
+    menue: ["Fleisch", "Fisch", "Vegetarisch", "Vegan", "Kindermenü"],   // [] = keine Menüwahl
+    whatsapp: "",   // Nummer international ohne + und Leerzeichen, z. B. 49170...
+    email: "",
+  },
+
+  // Eigene MP3 in den Ordner legen und Dateinamen eintragen. Leer = eingebaute Spieluhr.
+  musik: "",
+};
