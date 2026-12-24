@@ -45,14 +45,14 @@ $("logout").onclick = async () => {
 /* Links */
 const link = g => `${basis}?e=${g.token}`;
 const tel = t => { const s = t.replace(/[^\d+]/g, ""); return s.startsWith("+") ? s.slice(1) : s.startsWith("00") ? s.slice(2) : s.startsWith("0") ? "49" + s.slice(1) : s; };
-const frist = new Date(C.rsvp.bis + "T12:00:00Z").toLocaleDateString("de-DE", { day: "numeric", month: "long" });
+const frist = !C.rsvp.bis ? "" : new Date(C.rsvp.bis + "T12:00:00Z").toLocaleDateString("de-DE", { day: "numeric", month: "long" }), bisZum = frist && ` bis zum ${frist}`; // leer, solange das Datum offen ist
 const text = g => (g.verschickt
-  ? `Hallo ${g.name}, wir planen gerade unsere Feier und freuen uns über eure Antwort bis zum ${frist}: ${link(g)}`
+  ? `Hallo ${g.name}, wir planen gerade unsere Feier und freuen uns über eure Antwort${bisZum}: ${link(g)}`
   : `Hallo ${g.name}, wir heiraten! Hier ist eure persönliche Einladung: ${link(g)}`) + `\n\n${p1} & ${p2}`;
 const wa = g => `https://wa.me/${tel(g.telefon)}?text=${encodeURIComponent(text(g))}`;
 const sms = g => `sms:${g.telefon ? "+" + tel(g.telefon) : ""}?&body=${encodeURIComponent(text(g))}`;
 const betreff = alt => alt ? `Kommt ihr? Die Hochzeit von ${p1} & ${p2}` : `${p1} & ${p2} heiraten`;
-const mailText = alt => alt ? `wir planen gerade unsere Feier und freuen uns über eure Antwort bis zum ${frist}.` : `wir heiraten, und ihr sollt dabei sein! Eure persönliche Einladung wartet in einem kleinen Umschlag auf euch. Antwortet uns dort bitte bis zum ${frist}.`;
+const mailText = alt => alt ? `wir planen gerade unsere Feier und freuen uns über eure Antwort${bisZum}.` : `wir heiraten, und ihr sollt dabei sein! Eure persönliche Einladung wartet in einem kleinen Umschlag auf euch. Antwortet uns dort bitte${bisZum}.`;
 const mailto = g => `mailto:${encodeURIComponent(g.email).replace("%40", "@")}?subject=${encodeURIComponent(betreff(g.verschickt))}&body=${encodeURIComponent(text(g).replace(/\n/g, "\r\n"))}`;
 const sende = (g, t) => api("mail", { id: g.id, basis, paar: `${p1} & ${p2}`, betreff: betreff(g.verschickt), text: t });
 
@@ -175,7 +175,7 @@ const auswahl = (sel, l) => { sel.innerHTML = l.map(([k, t, g]) => `<option valu
 let kGruppen = {};
 const qr = t => { const q = qrcode(0, "M"); q.addData(t); q.make(); const n = q.getModuleCount(); let d = ""; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return `<svg class="qr" viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><path fill="#f8f8f3" d="M-4-4h${n + 8}v${n + 8}h-${n + 8}z"/><path fill="#262b14" d="${d}"/></svg>`; };
 const feier = new Date(C.beginn), Z = { timeZone: "Europe/Berlin" };
-const karte = g => `<div class="karte"><img src="${C.farbe && C.farbe !== "olive" ? `../farben/${C.farbe}/` : ""}karte.svg" alt=""><div class="inhalt"><p class="fuer${g.name.length > 26 ? " lang" : ""}">Für ${esc(g.name)}</p><p>Wir heiraten</p><p class="namen">${esc(p1)}<i>&amp;</i>${esc(p2)}</p><p>${feier.toLocaleDateString("de-DE", { ...Z, weekday: "long", day: "numeric", month: "long", year: "numeric" })}<br>${feier.toLocaleTimeString("de-DE", { ...Z, hour: "2-digit", minute: "2-digit" })} Uhr, ${esc(C.ort.name)}</p>${qr(link(g))}<p class="scan">Mit der Handykamera scannen und bis zum ${frist} antworten</p><p class="url">${esc(link(g).replace(/^https?:\/\//, ""))}</p>${istDemo ? '<p class="muster">Muster</p>' : ""}</div></div>`;
+const karte = g => `<div class="karte"><img src="${C.farbe && C.farbe !== "olive" ? `../farben/${C.farbe}/` : ""}karte.svg" alt=""><div class="inhalt"><p class="fuer${g.name.length > 26 ? " lang" : ""}">Für ${esc(g.name)}</p><p>Wir heiraten</p><p class="namen">${esc(p1)}<i>&amp;</i>${esc(p2)}</p><p>${!C.beginn ? "Datum folgt" : `${feier.toLocaleDateString("de-DE", { ...Z, weekday: "long", day: "numeric", month: "long", year: "numeric" })}<br>${feier.toLocaleTimeString("de-DE", { ...Z, hour: "2-digit", minute: "2-digit" })} Uhr, ${esc(C.ort.name)}`}</p>${qr(link(g))}<p class="scan">Mit der Handykamera scannen und${bisZum} antworten</p><p class="url">${esc(link(g).replace(/^https?:\/\//, ""))}</p>${istDemo ? '<p class="muster">Muster</p>' : ""}</div></div>`;
 const kWahl = () => kGruppen[$("karWer").value] || [];
 const kZeige = () => { const l = kWahl(); $("karBild").innerHTML = l.length ? karte(l[0]) : "<p>Hier gibt es gerade keine Gäste.</p>"; $("karDruck").disabled = !l.length; $("karDruck").textContent = l.length === 1 ? "Karte drucken" : `${l.length} Karten drucken`; };
 const kartenAuf = g => {

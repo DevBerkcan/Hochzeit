@@ -71,3 +71,7 @@ In der Verwaltung hat jeder Gast „Einladen“ mit WhatsApp, SMS, E-Mail, gedru
 Alles auf einem Webspace ohne Vercel geht auch: den Inhalt von `server/` neben `index.html` legen und `schluessel` leer lassen.
 
 **Kalender:** `termin.ics` neben jeder Einladung liefert den Termin im iCal-Format für iPhone, Mac und Outlook. Apple-Geräte sehen diesen Knopf zuerst, alle anderen Google Kalender.
+
+**Eigene Hochzeit ohne Datum:** Bis im Studio zum ersten Mal veröffentlicht wird, zeigt `/` nur die Namen und „Datum folgt“.
+
+**Muster zum Vorzeigen:** `/e/emilia-und-jakob/` (Werbung, Datum wandert mit) und `/e/beispiel/`. Beide speichern nichts und verlinken auf die Verkaufsseite.

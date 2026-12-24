@@ -1,7 +1,7 @@
 /* Liefert die Einladung jedes Paares aus: Startseite mit Namen und Vorschaubild, config.js für die Verwaltung und hochgeladene Fotos. */
 import { readFileSync } from "node:fs";
 import { angemeldet, eins, hatDatenbank, holeKunde, host, sichtbar, slugAus, verbinde } from "../lib/basis.mjs";
-import { BASIS, MUSTERPAAR, fuerSeite } from "../lib/konfig.mjs";
+import { BASIS, fuerSeite, musterZu } from "../lib/konfig.mjs";
 import { FARBEN, faerbe } from "../lib/farben.mjs";
 import { entwurfVon, liveVon } from "../lib/studio.mjs";
 
@@ -12,14 +12,14 @@ const antworte = (body, typ, status = 200, cache = "private, no-store") => new R
 
 const html = (C, anfrage, slug, vorschau) => {
   const a = C.person1.vorname, b = C.person2.vorname, farbe = FARBEN[C.farbe]?.[1] !== undefined ? C.farbe : "";
-  const datum = new Date(C.beginn).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" });
-  const bild = C === BASIS ? "vorschau.jpg" : `farben/${C.farbe || "olive"}/vorschau.jpg`; // nur das erste Bild trägt feste Namen
+  const datum = C.offen ? "Datum folgt" : new Date(C.beginn).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" });
+  const bild = `farben/${C.farbe || "olive"}/vorschau.jpg`;
   let s = faerbe(INDEX, farbe);
   const setze = (muster, neu) => { if (!muster.test(s)) throw new Error(`In index.html fehlt ${muster}`); s = s.replace(muster, () => neu); };
   setze(/<title>.*?<\/title>/, `<title>${h(`Hochzeit ${a} und ${b}`)}</title>`);
   setze(/<meta name="claude:search"[^>]*>\n/, "");
   setze(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${h(`${a} & ${b} heiraten`)}">`);
-  setze(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${h(`${datum}. Ihr seid eingeladen, öffnet den Umschlag.`)}">`);
+  setze(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${h(C.offen ? "Datum folgt. Öffnet den Umschlag." : `${datum}. Ihr seid eingeladen, öffnet den Umschlag.`)}">`);
   setze(/<meta property="og:image"[^>]*>/, `<meta property="og:image" content="${h(`${host(anfrage)}/${bild}`)}">`);
   setze(/<script src="config.js"><\/script>/, `<script>window.EINLADUNG=${alsJs(C)};window.VORSCHAU=${vorschau}</script>`);
   if (farbe) for (const d of ["style.css", "app.js", "szenen.js", "symbol.svg"]) setze(new RegExp(`(href|src)="${d.replace(".", "\\.")}"`), `${d.endsWith("js") ? "src" : "href"}="farben/${farbe}/${d}"`);
@@ -41,7 +41,7 @@ export async function GET(anfrage) {
   const vorschau = Number(url.searchParams.get("vorschau")) || 0, js = x => antworte(`window.EINLADUNG=${alsJs(x)};`, "text/javascript");
   const weg = () => config ? js({ knapp: true, person1: { vorname: "Unbekannte" }, person2: { vorname: "Adresse" }, rsvp: { bis: "2030-01-01" } }) : antworte(WEG, "text/html", 404);
   try {
-    if (slug === "beispiel" && !bild) return config ? js(MUSTERPAAR) : ics ? termin(fuerSeite(MUSTERPAAR), anfrage, slug) : antworte(html(fuerSeite(MUSTERPAAR), anfrage, slug, 0), "text/html");
+    const M = !bild && musterZu(slug); if (M) return config ? js(M) : ics ? termin(fuerSeite(M), anfrage, slug) : antworte(html(fuerSeite(M), anfrage, slug, 0), "text/html");
     if (!hatDatenbank()) return slug || bild ? weg() : config ? js(BASIS) : ics ? termin(BASIS, anfrage, "") : antworte(html(BASIS, anfrage, "", 0), "text/html");
     await verbinde();
     if (bild) {
@@ -55,7 +55,8 @@ export async function GET(anfrage) {
       const e = entwurfVon(k); // Anmeldeseite: nur Vornamen und Farbe
       return js({ farbe: e.farbe, knapp: true, person1: { vorname: e.person1.vorname }, person2: { vorname: e.person2.vorname }, rsvp: { bis: "2030-01-01" } });
     }
-    const roh = selbst ? entwurfVon(k) : liveVon(k), C = roh === BASIS ? BASIS : fuerSeite(roh);
+    const roh = selbst ? entwurfVon(k) : liveVon(k), C = roh.offen ? { ...roh } : fuerSeite(roh);
+    if (ics && C.offen) return weg();
     if (selbst) { C.rsvp = { ...C.rsvp, endpoint: vorschau ? "" : C.rsvp.endpoint }; if (vorschau === 1) C.musik = ""; }
     if (!k.id) C.adresse = BASIS.adresse;
     return config ? js(C) : ics ? termin(C, anfrage, slug) : antworte(html(C, anfrage, slug, selbst ? vorschau : 0), "text/html");

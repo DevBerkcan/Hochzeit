@@ -2,7 +2,7 @@
 const C = window.EINLADUNG, $ = id => document.getElementById(id), all = s => document.querySelectorAll(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const TZ = { timeZone: "Europe/Berlin" };
-const start = new Date(C.beginn), ende = new Date(C.ende);
+const start = new Date(C.beginn || "2100-01-01T12:00:00Z"), ende = new Date(C.ende || "2100-01-02T00:00:00Z");
 const p1 = C.person1, p2 = C.person2;
 
 /* Bilder zum Ablauf */
@@ -36,6 +36,7 @@ const T = {
   ortname: C.ort.name, adresse: C.ort.adresse, orthinweis: C.ort.hinweis, text: C.text,
   frist: new Date(C.rsvp.bis + "T12:00:00Z").toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", ...TZ }),
 };
+if (C.offen) T.datum = T.kurzdatum = "Datum folgt";
 all("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 const V = window.VORSCHAU; // 1 = Studio neben dem Formular, 2 = Entwurf mit Umschlag
 document.title = `Hochzeit ${p1.vorname} und ${p2.vorname}`;
@@ -49,6 +50,12 @@ $("maps").parentElement.hidden = !C.ort.adresse;
 if (!C.ablauf.length) { tagB.hidden = true; ortB.style.setProperty("--vor", C.fotos?.length ? "#e2e3d1" : "var(--papier)"); }
 else if (C.fotos?.length) tagB.style.setProperty("--vor", "#e2e3d1");
 if (!C.infos.length) { wissenB.hidden = true; $("antwort").classList.remove("kante"); }
+
+/* Solange das Datum offen ist, bleiben nur Umschlag, Namen und „Datum folgt“ */
+if (C.offen) { all("main>section").forEach(e => e.hidden = true); document.querySelector(".top .btn").hidden = true; }
+/* Öffentliches Muster: sagt, dass alles erfunden ist, und führt zur Verkaufsseite */
+const werbung = C.muster ? `<p class="links"><a class="btn" target="_blank" rel="noopener" href="${esc(C.muster)}">Eigene Einladung gestalten</a></p>` : "";
+if (werbung) document.querySelector("footer b").insertAdjacentHTML("afterend", `<div class="werbung"><p>Das ist ein Muster von Gentle Weddings. Paar, Ort und Datum sind erfunden.</p>${werbung}</div>`);
 
 /* Nach der Antwortfrist und nach dem Fest spricht die Seite anders */
 const vorbei = Date.now() > ende;
@@ -170,7 +177,7 @@ $("open").onclick = () => {
   cover.classList.add("auf"); $("open").disabled = true; spiele();
   setTimeout(() => document.body.classList.add("da"), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 2700);
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  setTimeout(() => { main.inert = false; document.body.classList.remove("zu"); $("musik").hidden = !C.musik; $("runter").hidden = false; scrollTo(0, 0); }, ruhig ? 50 : 3100);
+  setTimeout(() => { main.inert = false; document.body.classList.remove("zu"); $("musik").hidden = !C.musik; $("runter").hidden = !!C.offen; scrollTo(0, 0); }, ruhig ? 50 : 3100);
 };
 
 $("runter").onclick = () => document.querySelector("header+section").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
@@ -251,6 +258,7 @@ const fertig = (h, p, extra) => {
   $("zurueck").onclick = () => { form.hidden = false; $("done").hidden = true; $("status").hidden = true; };
 };
 const feiern = () => `<svg class="jubel" viewBox="-120 -240 240 250" aria-hidden="true">${window.MALE.paar}</svg><p class="links">${[...all("#gcal,#ics")].filter(a => !a.hidden).map(a => { const k = a.cloneNode(true); k.removeAttribute("id"); return k.outerHTML; }).join(" ")}</p>`;
+const konfetti = () => { const r = Object.assign(document.createElement("div"), { className: "regen fest" }); regen(r, 34); document.body.append(r); setTimeout(() => r.remove(), 9000); };
 form.onsubmit = async e => {
   e.preventDefault();
   const v = i => $(i).value.trim(), ja = $("ja").checked, R = C.rsvp;
@@ -263,10 +271,10 @@ form.onsubmit = async e => {
     $("senden").disabled = true; $("senden").textContent = "Wird gesendet";
     try {
       const r = await fetch(R.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, token }) });
-      if (!r.ok) { const f = await r.json().catch(() => ({})); if (f.demo) { vorschau(); throw "demo"; } throw f.fehler; }
+      if (!r.ok) { const f = await r.json().catch(() => ({})); if (f.demo) { if (werbung) { fertig(ja ? "Wir freuen uns auf euch" : "Schade, ihr werdet uns fehlen", "So sehen eure Gäste die Bestätigung. In diesem Muster wird nichts gespeichert.", (ja ? feiern() : "") + werbung); if (ja) konfetti(); } else vorschau(); throw "demo"; } throw f.fehler; }
       try { sessionStorage.removeItem(KEY); localStorage[KEY] = token = (await r.json()).token; } catch {}
       fertig(ja ? "Wir freuen uns auf euch" : "Schade, ihr werdet uns fehlen", "Eure Antwort ist angekommen.", ja ? feiern() : "");
-      if (ja) { const r = Object.assign(document.createElement("div"), { className: "regen fest" }); regen(r, 34); document.body.append(r); setTimeout(() => r.remove(), 9000); }
+      if (ja) konfetti();
     } catch (x) { if (x !== "demo") fertig("Das hat nicht geklappt", typeof x === "string" ? x : "Eure Antwort wurde nicht gesendet. Prüft bitte eure Verbindung und versucht es noch einmal."); }
     $("senden").disabled = false; $("senden").textContent = "Antwort senden";
   } else if (R.whatsapp || R.email) {

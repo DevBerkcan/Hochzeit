@@ -41,6 +41,7 @@
     z.textContent = k[s] || `${t} fehlt noch`; if (!k[s]) z.className = "fehlt"; else if (s === "email") z.href = `mailto:${k[s]}`;
     e.append(z, document.createElement("br"));
   });
+  if (C.muster) e.append("Diese Einladung ist ein Muster mit erfundenem Paar. Antworten werden nicht gespeichert.");
   // Kunden-Einladungen: den Anbieter nennen, der die Seite im Auftrag des Paares betreibt
   if (/^\/e\//.test(location.pathname)) fetch("../api.php?a=angebot").then(r => r.json()).then(({ anbieter: a }) => { if (a?.name) document.getElementById("betreut").textContent = `Betrieben wird die Seite in unserem Auftrag von ${[a.name, a.strasse, a.ort, a.email].filter(Boolean).join(", ")}. `; }).catch(() => {});
 }
