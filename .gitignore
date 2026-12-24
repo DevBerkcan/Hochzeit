@@ -2,3 +2,4 @@ server/daten/*.sqlite*
 .vercel
 .env*
 dist
+node_modules

@@ -8,7 +8,7 @@ let G = [], mailGeht = false, istDemo = false, filter = "alle", offenId = 0, neu
 
 let api = async (a, daten) => {
   const r = await fetch(`../api.php?a=${a}`, daten ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) } : {});
-  const j = await r.json().catch(() => ({ fehler: "Der Server antwortet nicht richtig. Läuft auf dem Webspace PHP 8.1 oder neuer?" }));
+  const j = await r.json().catch(() => ({ fehler: "Der Server antwortet nicht richtig. Bitte ladet die Seite neu." }));
   if (!r.ok || j.fehler) throw Object.assign(new Error(j.fehler || "Unbekannter Fehler"), { code: r.status, demo: j.demo });
   return j;
 };
@@ -66,9 +66,10 @@ const spur = g => {
   const s = [];
   if (g.verschickt) s.push(`Eingeladen am ${tag(g.verschickt)} ${WEG[g.kanal] || ""}`.trim() + (g.erinnert ? `, erinnert am ${tag(g.erinnert)}` : ""));
   else if (+g.eingeladen) s.push("Noch nicht eingeladen");
-  if (g.geoeffnet) s.push(`<b>Umschlag geöffnet am ${tag(g.geoeffnet)}</b>${+g.aufrufe > 1 ? `, ${+g.aufrufe} Besuche` : ""}`);
+  if (g.geoeffnet) s.push(`<b>Umschlag geöffnet am ${tag(g.geoeffnet)}</b>`);
   else if (g.angesehen) s.push(`<b>Link geöffnet am ${tag(g.angesehen)}</b>, Umschlag noch zu`);
   else if (g.verschickt && g.status === "offen") s.push("Noch nicht geöffnet");
+  if (+g.aufrufe) s.push(`${+g.aufrufe} ${+g.aufrufe === 1 ? "Besuch" : "Besuche"}${+g.aufrufe > 1 ? `, zuletzt am ${tag(g.zuletzt)}` : ""}`);
   return s.join("<br>");
 };
 const FILTER = { alle: () => true, Zusage: g => g.status === "Zusage", Absage: g => g.status === "Absage", offen: g => g.status === "offen",
@@ -170,7 +171,7 @@ $("mailsAuf").onclick = () => {
   const mit = G.filter(g => g.email && +g.eingeladen), l = [["neu", "Noch nicht eingeladen", mit.filter(FILTER.neu)], ["alt", "Erinnerung an alle ohne Antwort", mit.filter(g => g.verschickt && g.status === "offen")]];
   mGruppen = Object.fromEntries(l.map(([k, , x]) => [k, x])); auswahl($("maiWer"), l);
   const ohne = G.filter(g => FILTER.neu(g) && !g.email).length;
-  $("maiInfo").textContent = !mailGeht ? "Der automatische Versand ist noch nicht eingerichtet. Tragt dafür auf dem Webspace in einstellungen.php einen Absender ein. Einzelne E-Mails gehen schon jetzt über „Einladen“ mit eurem Mailprogramm." : `Jeder Gast bekommt eine eigene E-Mail mit persönlichem Link.${ohne ? ` ${ohne} ${ohne === 1 ? "Gast ist" : "Gäste sind"} noch nicht eingeladen und ohne E-Mail-Adresse.` : ""}`;
+  $("maiInfo").textContent = !mailGeht ? "Der automatische Versand ist noch nicht eingerichtet. Dafür braucht ihr ein eigenes Postfach, siehe README. Einzelne E-Mails gehen schon jetzt über „Einladen“ mit eurem Mailprogramm." : `Jeder Gast bekommt eine eigene E-Mail mit persönlichem Link.${ohne ? ` ${ohne} ${ohne === 1 ? "Gast ist" : "Gäste sind"} noch nicht eingeladen und ohne E-Mail-Adresse.` : ""}`;
   $("maiErr").textContent = ""; mZeige(); $("mails").showModal();
 };
 $("maiWer").onchange = mZeige;

@@ -284,9 +284,9 @@ if ($a === 'csv') {
     $z = fn($v) => preg_match('/^[=+\-@\t\r]/', (string)$v) ? "'" . $v : (string)$v;
     $f = fopen('php://output', 'w');
     fwrite($f, "\xEF\xBB\xBF");
-    fputcsv($f, ['Name', 'Status', 'Personen', 'Plätze', 'Menüs', 'Essen und Allergien', 'Lied', 'Nachricht', 'Telefon', 'E-Mail', 'Notiz', 'Eingeladen', 'Weg', 'Link geöffnet', 'Umschlag geöffnet', 'Besuche', 'Geantwortet'], ';', '"', '');
+    fputcsv($f, ['Name', 'Status', 'Personen', 'Plätze', 'Menüs', 'Essen und Allergien', 'Lied', 'Nachricht', 'Telefon', 'E-Mail', 'Notiz', 'Eingeladen', 'Weg', 'Link geöffnet', 'Umschlag geöffnet', 'Besuche', 'Letzter Besuch', 'Geantwortet'], ';', '"', '');
     foreach (frage('SELECT * FROM gaeste ORDER BY name COLLATE NOCASE') as $g)
-        fputcsv($f, array_map($z, [$g['name'], $g['status'], $g['personen'], $g['max'], implode(', ', array_filter(json_decode($g['menue']))), $g['essen'], $g['song'], $g['nachricht'], $g['telefon'], $g['email'], $g['notiz'], substr($g['verschickt'], 0, 10), $g['kanal'], substr($g['angesehen'], 0, 10), substr($g['geoeffnet'], 0, 10), $g['aufrufe'], substr($g['geantwortet'], 0, 10)]), ';', '"', '');
+        fputcsv($f, array_map($z, [$g['name'], $g['status'], $g['personen'], $g['max'], implode(', ', array_filter(json_decode($g['menue']))), $g['essen'], $g['song'], $g['nachricht'], $g['telefon'], $g['email'], $g['notiz'], substr($g['verschickt'], 0, 10), $g['kanal'], substr($g['angesehen'], 0, 10), substr($g['geoeffnet'], 0, 10), $g['aufrufe'], substr($g['zuletzt'], 0, 10), substr($g['geantwortet'], 0, 10)]), ';', '"', '');
     exit;
 }
 fehler('Unbekannte Aktion', 404);
