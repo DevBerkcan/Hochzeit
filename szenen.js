@@ -47,6 +47,8 @@ const treffen = () => {
 if (!ruhig) { stelle(3000, 3000); herzen.forEach(h => h.classList.remove("los")); }
 new MutationObserver((_, o) => { if (document.body.classList.contains("da")) { o.disconnect(); setTimeout(treffen, ruhig ? 0 : 1500); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
+window.MALE.paar = `<g class="huepf"><g transform="translate(-31 0)">${braeutigam}</g></g><g class="huepf"><g transform="translate(36 0) scale(-1 1)">${braut}</g></g>${herz(0, -212)}${herz(-40, -200, .7, 1.5)}${herz(42, -200, .8, 3)}`; // nach einer Zusage
+
 /* ---------- Schluss: der erste Tanz ---------- */
 $("tanz").innerHTML = `<g class="dreh"><g transform="translate(-27 0)">${braeutigam}</g><g transform="translate(31 0) scale(-1 1)">${braut}</g></g>${herz(0, -205)}${herz(20, -198, .7, 2.5)}`;
 

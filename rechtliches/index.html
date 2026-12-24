@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Impressum und Datenschutz</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../symbol.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="recht-seite">
+<main>
+  <p><a href="../">Zurück zur Einladung</a></p>
+  <h1>Impressum und Datenschutz</h1>
+  <h2>Verantwortlich</h2>
+  <p id="wer"></p>
+  <h2>Wozu diese Seite Daten nutzt</h2>
+  <p>Diese Seite ist die Einladung zu unserer Hochzeit. Wir nutzen eure Angaben nur, um die Feier zu planen und euch einzuladen.</p>
+  <h2>Was gespeichert wird</h2>
+  <p><strong>Eure Antwort:</strong> Name, Zu- oder Absage, Personenzahl, Menüwahl, Allergien und Wünsche, Liedwunsch und Nachricht. Angaben zu Allergien sind freiwillig. Tragt sie nur ein, wenn wir davon wissen sollen.</p>
+  <p><strong>Eure Einladung:</strong> der Name, den wir eingetragen haben, dazu bei Bedarf Telefonnummer, E-Mail-Adresse und eine Notiz.</p>
+  <p><strong>Öffnen des persönlichen Links:</strong> wann der Link zuerst und zuletzt geladen wurde, wann der Umschlag geöffnet wurde und wie oft ihr hier wart. So sehen wir, ob die Einladung angekommen ist. IP-Adresse und Gerät speichern wir dabei nicht.</p>
+  <p><strong>Schutz vor Missbrauch:</strong> Beim Absenden wird eure IP-Adresse verschlüsselt als Prüfwert für höchstens eine Stunde berücksichtigt und beim nächsten Vorgang danach gelöscht.</p>
+  <h2>In eurem Browser</h2>
+  <p>Damit ihr eure Antwort später ändern könnt, merkt sich euer Browser einen Schlüssel dazu und euren angefangenen Entwurf. Es gibt keine Werbung, keine Analysedienste und keine fremden Schriften.</p>
+  <h2>Wer die Daten verarbeitet</h2>
+  <p>Die Seite wird über Vercel Inc. (USA) ausgeliefert, die Antworten liegen auf einem Webspace der netcup GmbH in Deutschland. Beide verarbeiten beim Aufruf technisch nötige Daten wie die IP-Adresse. Google Maps, Google Kalender und WhatsApp werden erst geladen, wenn ihr den jeweiligen Link antippt.</p>
+  <h2>Wie lange</h2>
+  <p>Nach der Hochzeit löschen wir die Gästeliste, sobald wir sie nicht mehr brauchen.</p>
+  <h2>Eure Rechte</h2>
+  <p>Ihr könnt jederzeit fragen, was über euch gespeichert ist, und es berichtigen oder löschen lassen. Schreibt uns dafür einfach. Außerdem könnt ihr euch bei einer Datenschutzbehörde beschweren.</p>
+</main>
+<script src="../config.js"></script>
+<script>
+{
+  const k = window.EINLADUNG.kontakt || {}, e = document.getElementById("wer");
+  [["name", "Name"], ["strasse", "Straße und Hausnummer"], ["ort", "PLZ und Ort"], ["email", "E-Mail"]].forEach(([s, t]) => {
+    const z = document.createElement(s === "email" && k[s] ? "a" : "span");
+    z.textContent = k[s] || `${t} fehlt noch`; if (!k[s]) z.className = "fehlt"; else if (s === "email") z.href = `mailto:${k[s]}`;
+    e.append(z, document.createElement("br"));
+  });
+}
+</script>
+</body>
+</html>

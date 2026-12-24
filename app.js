@@ -15,11 +15,22 @@ const BILD = {
   tanz: `<path stroke="#fffafa" stroke-width="2.5" d="M50 4V22"/><circle cx="50" cy="50" r="28" fill="#f9b3be"/><path fill="#ee8c9d" d="M50 22A28 28 0 0 1 50 78 40 40 0 0 0 50 22Z"/><path fill="none" stroke="#fffafa" stroke-width="2" d="M24 40H76M22 51H78M26 63H74M50 22V78M50 22Q26 50 50 78M50 22Q74 50 50 78"/><path stroke="#f3bf3c" stroke-width="3" stroke-linecap="round" d="M10 22 18 28M90 22 82 28M8 74 16 70M92 74 84 70M14 48H6M86 48H94"/>`,
 };
 
+/* Kleine Bilder zu den Hinweisen */
+const INFO = {
+  kleidung: `<path fill="#5b1030" d="M12 24 24 16 30 26 36 16 48 24V84H12Z"/><path fill="#fffafa" d="M24 16H36L30 46Z"/><path fill="#c9243f" d="M30 27 23 22V32ZM30 27 37 22V32Z"/><path fill="#f29aa9" d="M64 18Q70 30 76 18L80 42 92 84H48L60 42Z"/><path fill="#c9243f" d="M60 40H80V46H60Z"/>`,
+  anreise: `<path fill="#c9243f" d="M10 62Q10 48 26 46L36 30Q38 27 42 27H64Q68 27 71 30L80 46Q92 48 92 60V70H10Z"/><path fill="#fde3e6" d="M35 46 42 33H53V46ZM58 33H65L72 46H58Z"/><path fill="#f3bf3c" d="M84 53H92V59H84Z"/><circle cx="30" cy="71" r="10" fill="#3d0a20"/><circle cx="73" cy="71" r="10" fill="#3d0a20"/><circle cx="30" cy="71" r="4" fill="#fffafa"/><circle cx="73" cy="71" r="4" fill="#fffafa"/>`,
+  bett: `<path fill="#6b3a3c" d="M8 26H15V80H8ZM85 46H92V80H85Z"/><path fill="#f29aa9" d="M15 52H85V70H15Z"/><path fill="#fffafa" stroke="#e7a9b3" stroke-width="2" d="M18 40H40Q44 40 44 45V52H18Z"/><path fill="#c9243f" d="M44 52Q44 44 54 44H85V60H44Z"/><path fill="#f3bf3c" d="M74 10A13 13 0 1 0 86 28 11 11 0 0 1 74 10Z"/>`,
+  geschenk: `<path fill="#f29aa9" d="M16 46H84V86H16Z"/><path fill="#e4485c" d="M11 32H89V48H11Z"/><path fill="#f3bf3c" d="M44 32H56V86H44Z"/><path fill="none" stroke="#f3bf3c" stroke-width="6" d="M50 32C24 34 24 10 38 13 46 15 50 32 50 32S54 15 62 13C76 10 76 34 50 32Z"/>`,
+  kinder: `<path fill="none" stroke="#8a5a69" stroke-width="2" d="M34 56Q30 74 46 90M64 46Q68 70 46 90"/><path fill="#c9243f" d="M34 12C50 12 54 28 50 38 46 50 38 54 34 56 30 54 22 50 18 38 14 28 18 12 34 12Z"/><path fill="#f3bf3c" d="M66 6C80 6 84 20 80 30 77 40 70 44 65 46 60 44 54 40 51 30 48 18 54 6 66 6Z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" d="M24 30Q24 22 30 19M57 22Q58 15 63 13"/>`,
+  kamera: `<path fill="#5b1030" d="M10 32H30L36 22H64L70 32H90V80H10Z"/><path fill="#f29aa9" d="M10 42H90V50H10Z"/><circle cx="50" cy="55" r="20" fill="#fffafa"/><circle cx="50" cy="55" r="14" fill="#8a2850"/><path fill="#ffe3e6" d="M50 63C40 56 44 49 50 53 56 49 60 56 50 63Z"/><path fill="#f3bf3c" d="M76 36H84V40H76Z"/>`,
+  herz: `<path fill="#e4485c" d="M50 84C-4 48 22 10 50 32 78 10 104 48 50 84Z"/>`,
+};
+
 /* Texte einsetzen */
 const T = {
   name1: p1.vorname, name2: p2.vorname,
   voll1: `${p1.vorname} ${p1.nachname}`, voll2: `${p2.vorname} ${p2.nachname}`,
-  initialen: `${p1.vorname[0]} & ${p2.vorname[0]}`,
+  initialen: `${p1.vorname[0]}&${p2.vorname[0]}`,
   datum: start.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", ...TZ }),
   kurzdatum: start.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", ...TZ }),
   ortname: C.ort.name, adresse: C.ort.adresse, orthinweis: C.ort.hinweis, text: C.text,
@@ -29,7 +40,15 @@ all("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 document.title = `Hochzeit ${p1.vorname} und ${p2.vorname}`;
 $("beispiel").hidden = !C.beispiel;
 $("ablauf").innerHTML = C.ablauf.map(([z, t, d, b]) => `<li><svg viewBox="0 0 100 100" aria-hidden="true">${BILD[b] || BILD.ringe}</svg><time>${esc(z)}</time><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("");
-$("infos").innerHTML = C.infos.map(([t, d, f]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}${f ? `<div class="farben">${f.map(c => `<i style="background:${esc(c)}"></i>`).join("")}</div>` : ""}</dd></div>`).join("");
+$("infos").innerHTML = C.infos.map(([t, d, ...mehr]) => { const f = mehr.find(Array.isArray), b = mehr.find(x => typeof x === "string"); return `<div><svg viewBox="0 0 100 100" aria-hidden="true">${INFO[b] || INFO.herz}</svg><dt>${esc(t)}</dt><dd>${esc(d)}${f ? `<div class="farben">${f.map(c => `<i style="background:${esc(c)}"></i>`).join("")}</div>` : ""}</dd></div>`; }).join("");
+
+/* Nach der Antwortfrist und nach dem Fest spricht die Seite anders */
+const vorbei = Date.now() > ende;
+if (vorbei) {
+  $("gruesse").textContent = "Danke, dass ihr dabei wart";
+  document.querySelector("[data-t=text]").textContent = C.danke || "Ihr habt diesen Tag für uns unvergesslich gemacht. Wir denken jeden Tag daran zurück.";
+  document.querySelector(".count .links").hidden = $("antwort").hidden = document.querySelector(".top .btn").hidden = true;
+} else if (Date.now() > new Date(C.rsvp.bis + "T23:59:59+02:00")) $("bitte").textContent = `Die Antwortfrist war am ${T.frist}. Gebt uns bitte so schnell wie möglich Bescheid.`;
 
 /* Persönliche Anrede: einladung.de/?gast=Familie+Müller */
 const gast = (new URLSearchParams(location.search).get("gast") || "").slice(0, 60);
@@ -143,8 +162,15 @@ $("open").onclick = () => {
   cover.classList.add("auf"); $("open").disabled = true; spiele();
   setTimeout(() => document.body.classList.add("da"), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 2700);
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  setTimeout(() => { main.inert = false; document.body.classList.remove("zu"); $("musik").hidden = !C.musik; scrollTo(0, 0); }, ruhig ? 50 : 3100);
+  setTimeout(() => { main.inert = false; document.body.classList.remove("zu"); $("musik").hidden = !C.musik; $("runter").hidden = false; scrollTo(0, 0); }, ruhig ? 50 : 3100);
 };
+
+$("runter").onclick = () => document.querySelector("header+section").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+addEventListener("scroll", () => { if (scrollY > innerHeight * .25) $("runter").classList.add("weg"); }, { passive: true });
+
+/* Was nicht zu sehen ist, steht still. Das schont den Akku. */
+const blick = new IntersectionObserver(l => l.forEach(e => e.target.classList.toggle("aus", !e.isIntersecting)), { rootMargin: "120px" });
+all("header,.story,.place,footer").forEach(e => blick.observe(e));
 
 /* Countdown */
 const tick = () => {
@@ -210,6 +236,7 @@ const fertig = (h, p, extra) => {
   form.hidden = true; $("done").hidden = false; $("done").focus();
   $("zurueck").onclick = () => { form.hidden = false; $("done").hidden = true; $("status").hidden = true; };
 };
+const feiern = () => `<svg class="jubel" viewBox="-120 -240 240 250" aria-hidden="true">${window.MALE.paar}</svg><p class="links"><a class="btn" target="_blank" rel="noopener" href="${esc($("gcal").href)}">Termin in den Kalender</a></p>`;
 form.onsubmit = async e => {
   e.preventDefault();
   const v = i => $(i).value.trim(), ja = $("ja").checked, R = C.rsvp;
@@ -224,7 +251,7 @@ form.onsubmit = async e => {
       const r = await fetch(R.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, token }) });
       if (!r.ok) { const f = await r.json().catch(() => ({})); if (f.demo) { vorschau(); throw "demo"; } throw f.fehler; }
       try { sessionStorage.removeItem(KEY); localStorage[KEY] = token = (await r.json()).token; } catch {}
-      fertig(ja ? "Wir freuen uns auf euch" : "Schade, ihr werdet uns fehlen", "Eure Antwort ist angekommen.");
+      fertig(ja ? "Wir freuen uns auf euch" : "Schade, ihr werdet uns fehlen", "Eure Antwort ist angekommen.", ja ? feiern() : "");
       if (ja) { const r = Object.assign(document.createElement("div"), { className: "regen fest" }); regen(r, 34); document.body.append(r); setTimeout(() => r.remove(), 9000); }
     } catch (x) { if (x !== "demo") fertig("Das hat nicht geklappt", typeof x === "string" ? x : "Eure Antwort wurde nicht gesendet. Prüft bitte eure Verbindung und versucht es noch einmal."); }
     $("senden").disabled = false; $("senden").textContent = "Antwort senden";
@@ -245,9 +272,11 @@ const lautstaerke = (ziel, danach) => {
   }, 60);
 };
 const zeigeMusik = () => { $("mText").textContent = an ? "Musik aus" : "Musik an"; $("musik").classList.toggle("spielt", an); };
+const laden = () => { if (!lied) { lied = new Audio(C.musik); lied.preload = "auto"; lied.loop = true; lied.volume = 0; } };
+if (C.musik) addEventListener("load", laden); // vorher laden, damit sie beim Öffnen sofort einsetzt
 const spiele = async () => {
   if (!C.musik) return;
-  if (!lied) { lied = new Audio(C.musik); lied.loop = true; lied.volume = 0; }
+  laden();
   try { await lied.play(); an = true; lautstaerke(.6); } catch { an = false; }
   zeigeMusik();
 };

@@ -9,7 +9,17 @@
 <meta name="theme-color" content="#f8cdd3">
 <meta property="og:title" content="Berk-Can &amp; Alanur heiraten">
 <meta property="og:description" content="Ihr seid eingeladen. Öffnet den Umschlag.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="symbol.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="symbol.png">
+<link rel="preload" href="fonts/pinyon-script-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/gilda-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<noscript><style>#cover{display:none}.top>*,h1 span{opacity:1!important;clip-path:none!important}</style></noscript>
 </head>
 <body>
 
@@ -38,6 +48,7 @@
   <p class="hint">Tippt auf das Siegel<span id="mitMusik"> und lauscht der Musik</span></p>
 </div>
 
+<noscript><p style="padding:40px 20px;text-align:center">Für diese Einladung muss JavaScript im Browser eingeschaltet sein.</p></noscript>
 <main id="main" inert>
   <header>
     <div class="regen" aria-hidden="true"></div>
@@ -58,7 +69,7 @@
   <section class="paper">
     <div class="wrap mitte">
       <svg class="zier" viewBox="-200 -50 400 100" aria-hidden="true"></svg>
-      <h2>Ihr seid eingeladen</h2>
+      <h2 id="gruesse">Ihr seid eingeladen</h2>
       <p class="lead" data-t="text"></p>
       <p class="unter"><span data-t="name1"></span> &amp; <span data-t="name2"></span></p>
       <p class="note" id="beispiel" hidden>Datum, Ort, Geschichte, Bilder, Ablauf und Hinweise sind Beispielangaben.</p>
@@ -115,7 +126,7 @@
     <div class="wrap two">
       <div>
         <h2>Seid ihr dabei?</h2>
-        <p class="lead">Bitte gebt uns bis zum <span data-t="frist"></span> Bescheid, damit wir gut planen können.</p>
+        <p class="lead" id="bitte">Bitte gebt uns bis zum <span data-t="frist"></span> Bescheid, damit wir gut planen können.</p>
         <svg id="strauss" viewBox="0 0 440 560" aria-hidden="true"></svg>
       </div>
       <form id="form">
@@ -149,8 +160,10 @@
     <b><span data-t="name1"></span> &amp; <span data-t="name2"></span></b>
     <svg class="field" data-w="2000" viewBox="0 0 2000 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
     <svg class="paar" id="tanz" viewBox="-200 -230 400 240" aria-hidden="true"></svg>
+    <a class="recht" href="rechtliches/">Impressum und Datenschutz</a>
   </footer>
 </main>
+<button id="runter" type="button" hidden aria-label="Weiter zur Einladung"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4V19M6 13 12 19 18 13"/></svg></button>
 <button id="musik" type="button" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="mText">Musik an</span></button>
 
 <script src="config.js"></script>

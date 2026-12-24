@@ -49,13 +49,14 @@ window.EINLADUNG = {
     ["fotos/ring.svg", "Ringschatulle unter einer Lichterkette"],
   ],
 
+  // Letzter Wert ist das Bild: kleidung, anreise, bett, geschenk, kinder, kamera oder herz
   infos: [
-    ["Dresscode", "Festlich und sommerlich. Weiß überlassen wir der Braut.", ["#5b1030", "#d9304c", "#f29aa9", "#f7c948", "#47704a"]],
-    ["Anreise", "Mit dem Auto über die B1 bis zur Lindenallee. Vom Bahnhof Musterstadt fährt um 13:15 Uhr ein Shuttle."],
-    ["Übernachten", "Im Hotel am Markt ist bis Ende Mai ein Kontingent reserviert. Nennt bei der Buchung einfach unsere Namen."],
-    ["Geschenke", "Euer Kommen ist das schönste Geschenk. Wer uns trotzdem etwas schenken möchte: Wir sparen auf unsere Hochzeitsreise."],
-    ["Kinder", "Eure Kinder sind herzlich willkommen. Gebt sie bitte bei der Anmeldung mit an."],
-    ["Fotos", "Während der Trauung bleiben die Handys in der Tasche. Danach freuen wir uns über jedes Bild."],
+    ["Dresscode", "Festlich und sommerlich. Weiß überlassen wir der Braut.", ["#5b1030", "#d9304c", "#f29aa9", "#f7c948", "#47704a"], "kleidung"],
+    ["Anreise", "Mit dem Auto über die B1 bis zur Lindenallee. Vom Bahnhof Musterstadt fährt um 13:15 Uhr ein Shuttle.", "anreise"],
+    ["Übernachten", "Im Hotel am Markt ist bis Ende Mai ein Kontingent reserviert. Nennt bei der Buchung einfach unsere Namen.", "bett"],
+    ["Geschenke", "Euer Kommen ist das schönste Geschenk. Wer uns trotzdem etwas schenken möchte: Wir sparen auf unsere Hochzeitsreise.", "geschenk"],
+    ["Kinder", "Eure Kinder sind herzlich willkommen. Gebt sie bitte bei der Anmeldung mit an.", "kinder"],
+    ["Fotos", "Während der Trauung bleiben die Handys in der Tasche. Danach freuen wir uns über jedes Bild.", "kamera"],
   ],
 
   rsvp: {
@@ -67,6 +68,12 @@ window.EINLADUNG = {
     whatsapp: "",   // Nummer international ohne + und Leerzeichen, z. B. 49170...
     email: "",
   },
+
+  // Steht nach der Hochzeit auf der Seite. Leer = kurzer Standardtext
+  danke: "",
+
+  // Für Impressum und Datenschutz unter /rechtliches/
+  kontakt: { name: "", strasse: "", ort: "", email: "" },
 
   // Startet beim Öffnen des Umschlags. Eigene MP3 möglich, leer = keine Musik.
   // Pachelbel, Kanon in D: gemeinfrei, eigenes Arrangement

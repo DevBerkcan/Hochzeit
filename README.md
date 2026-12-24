@@ -32,7 +32,7 @@ In der Verwaltung hat jeder Gast „Einladen“ mit WhatsApp, SMS, E-Mail, gedru
 
 ## Neues Paar einrichten
 1. Repo kopieren, `config.js` ausfüllen und `beispiel: false` setzen.
-2. Titel und Vorschautext oben in `index.html` anpassen.
+2. `vorschau.jpg` austauschen (1200 × 630 Pixel). Neue Dateien und Ordner im Hauptverzeichnis müssen in `bauen.mjs` in die Liste. Das Vorschaubild erscheint, wenn der Link in WhatsApp geteilt wird. Titel und Text dazu trägt `bauen.mjs` bei jedem Deploy aus `config.js` ein.
 3. Eigene Subdomain oder eigenen Ordner bei netcup verwenden, damit die Gästedaten getrennt bleiben.
 
 ## Musik, Fotos, Geschichte
@@ -44,6 +44,7 @@ In der Verwaltung hat jeder Gast „Einladen“ mit WhatsApp, SMS, E-Mail, gedru
 - Passwort vergessen: neues Startpasswort in `einstellungen.php` eintragen.
 - Sicherung: `daten/gaeste-….sqlite` herunterladen. Bei Updates diesen Ordner und `einstellungen.php` nicht überschreiben.
 - Nach der Hochzeit den Ordner löschen, dann sind alle Gästedaten weg.
-- Vor dem Start Impressum und Datenschutzhinweise ergänzen. Dort auch erwähnen, dass das Öffnen persönlicher Links gespeichert wird.
+- Vor dem Start in `config.js` unter `kontakt` eure Angaben eintragen. Sie erscheinen unter `/rechtliches/`. Der Text dort ist eine Vorlage und keine Rechtsberatung.
+- Nach der Antwortfrist und nach der Hochzeit wechseln die Texte von selbst. Den Dank danach könnt ihr in `config.js` unter `danke` schreiben.
 
 Alles auf einem Webspace ohne Vercel geht auch: den Inhalt von `server/` neben `index.html` legen und `schluessel` leer lassen.

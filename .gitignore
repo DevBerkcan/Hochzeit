@@ -1,3 +1,4 @@
 server/daten/*.sqlite*
 .vercel
 .env*
+dist
