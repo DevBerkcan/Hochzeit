@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Gästeverwaltung zu einer digitalen Hochzeitseinladung. Das Paar sieht Zusagen, Absagen und Menüs, lädt per WhatsApp, SMS, E-Mail oder gedruckter QR-Karte ein und sieht, wer die Einladung geöffnet hat. RSVP-Dashboard, Gästeliste in Olivgrün.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="icon" href="../symbol.svg" type="image/svg+xml">
+<link rel="icon" id="symbol" href="../symbol.svg" type="image/svg+xml">
 <link rel="stylesheet" href="verwaltung.css">
 </head>
 <body>
@@ -24,8 +24,9 @@
 <div id="app" hidden>
   <header>
     <div class="wrap">
-      <div class="kopf"><h1 class="paar"></h1><nav><a href="../" id="zurEinladung">Einladung ansehen</a><button type="button" id="logout">Abmelden</button></nav></div>
+      <div class="kopf"><h1 class="paar"></h1><nav><a href="../studio/" id="zumStudio" hidden>Einladung gestalten</a><a href="../" id="zurEinladung">Einladung ansehen</a><button type="button" id="logout">Abmelden</button></nav></div>
       <p id="demo" hidden>Vorschau mit erfundenen Gästen. Änderungen gelten nur, bis ihr die Seite neu ladet.</p>
+      <p id="offline" hidden>Eure Einladung ist noch nicht online. Gäste könnt ihr schon eintragen, verschicken geht nach dem <a href="../studio/">Veröffentlichen</a>.</p>
       <div id="zahlen"></div>
       <div id="balken" role="img"></div>
     </div>

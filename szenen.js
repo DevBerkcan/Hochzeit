@@ -4,26 +4,45 @@ const C = window.EINLADUNG, $ = id => document.getElementById(id), q = s => docu
 const { rose, zweig, schleier, baum, esc, ROSA, ROT, CREME, WEIN } = window.MALE;
 const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
-/* ---------- Figuren: Füße bei 0/0, Blick nach rechts ---------- */
-const HAUT = "#e9b795", HAAR = "#3a2018";
+/* ---------- Figuren: Füße bei 0/0, Blick nach rechts. Aussehen je Person aus config.figur ---------- */
+const dunkler = (f, k) => "#" + [1, 3, 5].map(i => Math.round(parseInt(f.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+const figur = (person, art, frisur, zweite) => {
+const F = { kleidung: art, frisur, haut: "#e9b795", haar: "#3a2018", ...person.figur }, HAUT = F.haut, HAAR = F.haar, TUCH = zweite ? "#f1efdf" : "#cdd0b1";
 const an = (x, y, k, inhalt) => `<g transform="translate(${x} ${y})"><g class="${k}">${inhalt}</g></g>`;
 const bein = (f, schuh) => `<path fill="${f}" d="M-7-2H7L6 70H-6Z"/><path fill="${schuh}" d="M-7 67H6Q17 69 17 78H-7Z"/>`;
 const arm = (f, mehr = "") => `<path fill="none" stroke="${f}" stroke-width="11" stroke-linecap="round" d="M0 0Q3 20 1 38"/><circle cx="1" cy="46" r="6" fill="${HAUT}"/>${mehr}`;
-const gesicht = `<path fill="#d9a07e" d="M-5-164H6V-146H-5Z"/><circle cy="-176" r="19" fill="${HAUT}"/><circle cx="3" cy="-176" r="2" fill="#2a1510"/><circle cx="12" cy="-176" r="2" fill="#2a1510"/><path fill="none" stroke="#a8543f" stroke-width="2" stroke-linecap="round" d="M3-168Q8-163 13-168"/><circle cx="-2" cy="-169" r="3.5" fill="#e58f83" opacity=".55"/>`;
-const mannKopf = gesicht + `<path fill="${HAAR}" d="M-20-172C-27-206 20-210 21-182 12-190 2-191-7-188-14-186-14-178-15-170Z"/><circle cx="-15" cy="-173" r="4.5" fill="${HAUT}"/>`;
-const jacke = (f, hemd, extra) => `<path fill="${f}" d="M-20-144Q0-155 20-144L17-72H-17Z"/><path fill="${hemd}" d="M-6-150H12L6-108Z"/>${extra}`;
-const mannSteht = (f, hose, hemd, extra = "") => an(-7, -78, "bein a", bein(hose, "#2a1510")) + an(7, -78, "bein b", bein(hose, "#2a1510")) +
-  `<g class="koerper">${an(-16, -137, "arm a", arm(f))}${jacke(f, hemd, extra)}${mannKopf}${an(16, -137, "arm b", arm(f))}</g>`;
-const mannKniet = (f, hose, hemd) => `<path fill="none" stroke="${hose}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M4-34H30V-8M-5-34-9-8H-36"/><path fill="#2a1510" d="M23-8H38Q48-6 48 0H23ZM-46-14-36-14V0H-46Z"/><g transform="translate(0 46)">${jacke(f, hemd, "")}${mannKopf}<path fill="none" stroke="${f}" stroke-width="11" stroke-linecap="round" d="M14-136Q30-116 48-132"/><circle cx="54" cy="-136" r="6" fill="${HAUT}"/><path fill="#595e24" d="M46-154H66V-143H46Z"/><circle cx="56" cy="-160" r="6" fill="none" stroke="#f3bf3c" stroke-width="3"/><path fill="#fff" d="M52-170H60L56-164Z"/></g>`;
-const FLIEGE = `<path fill="#3c3e1f" d="M3-146-6-151V-141ZM3-146 12-151V-141Z"/><circle cx="-11" cy="-128" r="4.5" fill="#7a7f41"/>`;
+const gesicht = `<path fill="${HAUT === "#e9b795" ? "#d9a07e" : dunkler(HAUT, .86)}" d="M-5-164H6V-146H-5Z"/><circle cy="-176" r="19" fill="${HAUT}"/><circle cx="3" cy="-176" r="2" fill="#2a1510"/><circle cx="12" cy="-176" r="2" fill="#2a1510"/><path fill="none" stroke="#a8543f" stroke-width="2" stroke-linecap="round" d="M3-168Q8-163 13-168"/><circle cx="-2" cy="-169" r="3.5" fill="#e58f83" opacity=".55"/>`;
+const kurz = `<path fill="${HAAR}" d="M-20-172C-27-206 20-210 21-182 12-190 2-191-7-188-14-186-14-178-15-170Z"/><circle cx="-15" cy="-173" r="4.5" fill="${HAUT}"/>`;
 const haarLang = `<path fill="${HAAR}" d="M-20-180C-24-210 22-212 21-182L14-184C18-150 8-128-8-124-26-124-30-140-24-158Z"/>`;
 const pony = `<path fill="${HAAR}" d="M-20-172C-26-206 22-210 21-180 12-192 0-192-6-184-10-178-12-172-14-162Z"/>`;
+const mehr = (F.bart ? `<path fill="${HAAR}" d="M-15-174C-13-166-8-172-2-171 4-176 14-175 18-171 19-160 12-153 3-153-7-153-14-160-15-174Z"/><path fill="none" stroke="#c98a76" stroke-width="2.5" stroke-linecap="round" d="M5-166Q9-163 13-166"/>` : "") +
+  (F.brille ? `<g fill="none" stroke="#2a1510" stroke-width="1.6"><circle cx="2" cy="-176" r="5.5"/><circle cx="14" cy="-176" r="5.5"/><path d="M-4-177-15-179"/></g>` : "");
+const locken = [[-16, -170], [-20, -180], [-17, -191], [-8, -198], [3, -199], [13, -195], [19, -187]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.5" fill="${HAAR}"/>`).join("");
+const tuch = `<path fill="${TUCH}" d="M20-184C18-205-16-206-22-184-26-166-22-150-20-140-8-134 10-134 18-141 14-150 6-154-4-158-15-166-14-186 0-189 9-191 16-189 20-184Z"/><path fill="none" stroke="#aeb18e" stroke-width="1.5" d="M-18-150Q-4-142 12-146"/>`;
+// Haare hinter und vor dem Gesicht
+const hinten = { lang: haarLang, dutt: `<circle cx="-15" cy="-199" r="10" fill="${HAAR}"/>` }[F.frisur] || "";
+const kopf = gesicht + mehr + ({ kurz, lang: pony, dutt: pony, locken, kopftuch: tuch }[F.frisur] || `<circle cx="-15" cy="-173" r="4.5" fill="${HAUT}"/>`);
+const jacke = (f, hemd, extra) => `<path fill="${f}" d="M-20-144Q0-155 20-144L17-72H-17Z"/><path fill="${hemd}" d="M-6-150H12L6-108Z"/>${extra}`;
+const mannSteht = (f, hose, hemd, extra = "") => an(-7, -78, "bein a", bein(hose, "#2a1510")) + an(7, -78, "bein b", bein(hose, "#2a1510")) +
+  `<g class="koerper">${an(-16, -137, "arm a", arm(f))}${hinten}${jacke(f, hemd, extra)}${kopf}${an(16, -137, "arm b", arm(f))}</g>`;
+const mannKniet = (f, hose, hemd) => `<path fill="none" stroke="${hose}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M4-34H30V-8M-5-34-9-8H-36"/><path fill="#2a1510" d="M23-8H38Q48-6 48 0H23ZM-46-14-36-14V0H-46Z"/><g transform="translate(0 46)">${hinten}${jacke(f, hemd, "")}${kopf}<path fill="none" stroke="${f}" stroke-width="11" stroke-linecap="round" d="M14-136Q30-116 48-132"/><circle cx="54" cy="-136" r="6" fill="${HAUT}"/><path fill="#595e24" d="M46-154H66V-143H46Z"/><circle cx="56" cy="-160" r="6" fill="none" stroke="#f3bf3c" stroke-width="3"/><path fill="#fff" d="M52-170H60L56-164Z"/></g>`;
+const FLIEGE = `<path fill="#3c3e1f" d="M3-146-6-151V-141ZM3-146 12-151V-141Z"/><circle cx="-11" cy="-128" r="4.5" fill="#7a7f41"/>`;
 const frauAlltag = (f, d) => an(-6, -70, "bein a", `<g transform="scale(.8 .9)">${bein(HAUT, d)}</g>`) + an(6, -70, "bein b", `<g transform="scale(.8 .9)">${bein(HAUT, d)}</g>`) +
-  `<g class="koerper">${haarLang}${an(-11, -136, "arm a", arm(HAUT))}<path fill="${f}" d="M-12-144Q0-152 13-144L13-112 29-48Q0-40-29-48L-13-112Z"/><path fill="${d}" d="M-13-114H13V-107H-13Z"/>${gesicht}${pony}${an(12, -136, "arm b", arm(HAUT))}</g>`;
+  `<g class="koerper">${hinten}${an(-11, -136, "arm a", arm(HAUT))}<path fill="${f}" d="M-12-144Q0-152 13-144L13-112 29-48Q0-40-29-48L-13-112Z"/><path fill="${d}" d="M-13-114H13V-107H-13Z"/>${kopf}${an(12, -136, "arm b", arm(HAUT))}</g>`;
 const strauss = `<g transform="translate(4 44) scale(.42)">${zweig(0, 0, 150, .7, 4)}${zweig(0, 0, 30, .7, 4)}${rose(-18, 6, .7, CREME)}${rose(18, 6, .7, ROSA)}${rose(0, -10, .8, ROT)}</g>`;
 const braut = an(-6, -70, "bein a", bein("#fff", "#f8f8f3")) + an(6, -70, "bein b", bein("#fff", "#f8f8f3")) +
-  `<g class="koerper"><path fill="#fff" opacity=".8" stroke="#cdcfba" d="M-2-198C-36-190-50-100-74-6Q-34 2-8-24Z"/>${haarLang}${an(-11, -136, "arm a", arm(HAUT))}<path fill="#fffdfb" stroke="#cfd1bf" stroke-width="1.5" d="M-12-144Q0-138 13-144L12-112C24-70 36-34 42-3Q0 6-44-3C-38-34-26-70-12-112Z"/><path fill="#e2e3d5" d="M12-112C24-70 36-34 42-3L20 1C18-40 10-80 4-112Z"/><path fill="none" stroke="#bfc1a8" stroke-width="2.5" stroke-dasharray="0 6" stroke-linecap="round" d="M-41-12Q0-4 40-12"/><path fill="#b99b52" d="M-12-114H12V-110H-12Z"/>${gesicht}${pony}<circle cx="-13" cy="-192" r="5" fill="#aaaf79"/><circle cx="-5" cy="-198" r="5.5" fill="#fdfbf1"/><circle cx="4" cy="-199" r="5" fill="#767b41"/>${an(12, -136, "arm b", arm(HAUT, strauss))}</g>`;
-const braeutigam = mannSteht("#303122", "#303122", "#f8f8f3", FLIEGE);
+  `<g class="koerper"><path fill="#fff" opacity=".8" stroke="#cdcfba" d="M-2-198C-36-190-50-100-74-6Q-34 2-8-24Z"/>${hinten}${an(-11, -136, "arm a", arm(HAUT))}<path fill="#fffdfb" stroke="#cfd1bf" stroke-width="1.5" d="M-12-144Q0-138 13-144L12-112C24-70 36-34 42-3Q0 6-44-3C-38-34-26-70-12-112Z"/><path fill="#e2e3d5" d="M12-112C24-70 36-34 42-3L20 1C18-40 10-80 4-112Z"/><path fill="none" stroke="#bfc1a8" stroke-width="2.5" stroke-dasharray="0 6" stroke-linecap="round" d="M-41-12Q0-4 40-12"/><path fill="#b99b52" d="M-12-114H12V-110H-12Z"/>${kopf}<circle cx="-13" cy="-192" r="5" fill="#aaaf79"/><circle cx="-5" cy="-198" r="5.5" fill="#fdfbf1"/><circle cx="4" cy="-199" r="5" fill="#767b41"/>${an(12, -136, "arm b", arm(HAUT, strauss))}</g>`;
+const anzug = F.kleidung === "anzug", [jackett, hose] = zweite ? ["#7a6a55", "#4a4238"] : ["#4f7a8a", "#34465a"];
+return {
+  HAUT, HAAR, anzug, kniet: mannKniet(anzug ? jackett : "#767b41", anzug ? hose : "#464929", "#f8f8f3"),
+  alltag: anzug ? mannSteht(jackett, hose, "#f8f8f3") : frauAlltag(zweite ? "#767b41" : "#a1a669", "#464929"),
+  fest: anzug ? mannSteht(zweite ? "#4b4e2e" : "#303122", zweite ? "#4b4e2e" : "#303122", "#f8f8f3", FLIEGE) : braut,
+};
+};
+/* Wer einen Anzug trägt, steht links und stellt auf dem Berg die Frage. Bei gleicher Kleidung gilt die Reihenfolge der Namen. */
+let L = figur(C.person1, "anzug", "kurz", false), R = figur(C.person2, "kleid", "lang", true);
+if (!L.anzug && R.anzug) { L = figur(C.person2, "anzug", "kurz", false); R = figur(C.person1, "kleid", "lang", true); }
+const braeutigam = L.fest, braut = R.fest;
 const herz = (x, y, k = 1, d = 0) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="herz los" style="animation-delay:${d}s" fill="#767b41" d="M0 12C-22-3-13-19 0-8 13-19 22-3 0 12Z"/></g>`;
 const falter = (x, y, f) => `<g transform="translate(${x} ${y})"><g class="falter"><g class="fluegel"><path fill="${f}" d="M0 0C-16-18-24-6-14 2-22 12-8 16 0 2 8 16 22 12 14 2 24-6 16-18 0 0Z"/></g><path stroke="#3c3e1f" stroke-width="2" d="M0-5V8"/></g></g>`;
 
@@ -33,7 +52,7 @@ $("paar").innerHTML = falter(-170, -150, "#f8f8f3") + falter(60, -190, "#f3bf3c"
 const er = $("er"), sie = $("sie"), herzen = $("paar").querySelectorAll(".herz");
 const stelle = (l, r) => { er.setAttribute("transform", `translate(${-l} 0)`); sie.setAttribute("transform", `translate(${r} 0)`); };
 const treffen = () => {
-  if (ruhig) return stelle(31, 36);
+  if (ruhig || window.VORSCHAU === 1) return stelle(31, 36);
   const weit = Math.min(innerWidth, 1500) / $("paar").clientWidth * 200 + 90, dauer = 6200; let t0;
   er.classList.add("geht"); sie.classList.add("geht");
   const lauf = t => {
@@ -46,6 +65,7 @@ const treffen = () => {
 };
 if (!ruhig) { stelle(3000, 3000); herzen.forEach(h => h.classList.remove("los")); }
 new MutationObserver((_, o) => { if (document.body.classList.contains("da")) { o.disconnect(); setTimeout(treffen, ruhig ? 0 : 1500); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+if (window.VORSCHAU === 1) treffen(); // im Studio stehen beide sofort da
 
 window.MALE.paar = `<g class="huepf"><g transform="translate(-31 0)">${braeutigam}</g></g><g class="huepf"><g transform="translate(36 0) scale(-1 1)">${braut}</g></g>${herz(0, -212)}${herz(-40, -200, .7, 1.5)}${herz(42, -200, .8, 3)}`; // nach einer Zusage
 
@@ -54,7 +74,7 @@ $("tanz").innerHTML = `<g class="dreh"><g transform="translate(-27 0)">${braeuti
 
 /* ---------- Hochzeitsauto vor dem Gutshaus ---------- */
 const rad = x => `<g transform="translate(${x} 384)"><circle r="12" fill="#262b14"/><g class="rad"><circle r="6.5" fill="#f8f8f3"/><path stroke="#b99b52" stroke-width="2" d="M-6 0H6M0-6V6"/></g></g>`;
-q("#haus .auto").innerHTML = `<path fill="none" stroke="#8a6a5a" d="M18 374Q0 390-26 388M18 374Q4 384-12 392"/><path fill="#b9b3ae" d="M-34 382H-24V393H-34ZM-18 386H-8V396H-18Z"/><path fill="#f8f8f3" d="M20 380Q14 350 38 348L62 346Q72 320 98 320H128Q146 322 156 347L186 352Q200 356 198 380Z"/><path fill="#d3d4c1" d="M16 368H199L198 380H20Z"/><path fill="#cfe3e8" d="M72 346Q78 328 98 328H106V346ZM112 328H128Q140 330 147 346H112Z"/><circle cx="96" cy="338" r="6" fill="${HAUT}"/><path fill="${HAAR}" d="M89 338Q90 329 98 330 104 332 102 337 96 332 92 344Z"/><circle cx="126" cy="338" r="6" fill="${HAUT}"/><path fill="${HAAR}" d="M119 337Q119 329 127 330 133 332 132 336 126 332 119 337Z"/><circle cx="194" cy="362" r="4" fill="#ffe08a"/>${rose(168, 350, .28, ROT)}${rose(178, 352, .22, CREME)}<path fill="#f8f8f3" stroke="#aeb18e" d="M22 352H56V366H22Z" transform="rotate(-2 39 359)"/><path fill="#676c31" d="M39 364C29 357 33 351 39 355 45 351 49 357 39 364Z"/>${rad(52)}${rad(164)}`;
+q("#haus .auto").innerHTML = `<path fill="none" stroke="#8a6a5a" d="M18 374Q0 390-26 388M18 374Q4 384-12 392"/><path fill="#b9b3ae" d="M-34 382H-24V393H-34ZM-18 386H-8V396H-18Z"/><path fill="#f8f8f3" d="M20 380Q14 350 38 348L62 346Q72 320 98 320H128Q146 322 156 347L186 352Q200 356 198 380Z"/><path fill="#d3d4c1" d="M16 368H199L198 380H20Z"/><path fill="#cfe3e8" d="M72 346Q78 328 98 328H106V346ZM112 328H128Q140 330 147 346H112Z"/><circle cx="96" cy="338" r="6" fill="${L.HAUT}"/><path fill="${L.HAAR}" d="M89 338Q90 329 98 330 104 332 102 337 96 332 92 344Z"/><circle cx="126" cy="338" r="6" fill="${R.HAUT}"/><path fill="${R.HAAR}" d="M119 337Q119 329 127 330 133 332 132 336 126 332 119 337Z"/><circle cx="194" cy="362" r="4" fill="#ffe08a"/>${rose(168, 350, .28, ROT)}${rose(178, 352, .22, CREME)}<path fill="#f8f8f3" stroke="#aeb18e" d="M22 352H56V366H22Z" transform="rotate(-2 39 359)"/><path fill="#676c31" d="M39 364C29 357 33 351 39 355 45 351 49 357 39 364Z"/>${rad(52)}${rad(164)}`;
 
 /* ---------- Kulissen: je 900 breit, Boden bei 520, wichtig ist die Mitte ---------- */
 const boden = (f, d) => `<path fill="${f}" d="M-1 520Q225 ${d} 450 518T901 520V601H-1Z"/>`;
@@ -102,7 +122,7 @@ if (G.length) {
     q(".welt").innerHTML = [leer, ...G.map(g => KULISSE[g[3]] || KULISSE.cafe), leer].map(k => `<svg viewBox="0 0 900 600">${k}</svg>`).join("");
     q(".ferne").innerHTML = Array.from({ length: Math.ceil(G.length / 2) + 3 }, () => `<svg viewBox="0 0 900 600"><path fill="#cfd1bb" d="M-1 430Q120 300 260 390T520 350 740 400 901 430V601H-1Z"/><path fill="#c1c3a9" d="M-1 480Q160 400 330 460T660 440 901 480V601H-1Z"/><g fill="#f8f8f3" opacity=".8"><path d="M150 150C120 150 122 122 150 126 158 100 200 104 204 128 232 124 232 150 208 150Z"/><path d="M620 90C598 90 600 70 620 73 626 54 658 57 661 75 682 72 682 90 664 90Z"/></g></svg>`).join("");
     const wir = q(".wir");
-    wir.innerHTML = `<g class="mann"><g class="steht"><g class="alltag">${mannSteht("#4f7a8a", "#34465a", "#f8f8f3")}</g><g class="fest">${braeutigam}</g></g><g class="kniet">${mannKniet("#4f7a8a", "#34465a", "#f8f8f3")}</g></g><g class="frau"><g class="dreh2"><g class="alltag">${frauAlltag("#767b41", "#464929")}</g><g class="fest">${braut}</g></g></g>${herz(6, -212, 1)}${herz(24, -204, .7, 2)}`;
+    wir.innerHTML = `<g class="mann"><g class="steht"><g class="alltag">${L.alltag}</g><g class="fest">${braeutigam}</g></g><g class="kniet">${L.kniet}</g></g><g class="frau"><g class="dreh2"><g class="alltag">${R.alltag}</g><g class="fest">${braut}</g></g></g>${herz(6, -212, 1)}${herz(24, -204, .7, 2)}`;
     const mann = wir.querySelector(".mann"), frau = wir.querySelector(".frau"), dreh = wir.querySelector(".dreh2"), hz = wir.querySelectorAll(".herz");
     const li = [...document.querySelectorAll(".erzaehl li")], pk = [...document.querySelectorAll(".punkte i")];
     const weich = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };

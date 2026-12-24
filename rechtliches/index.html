@@ -24,7 +24,7 @@
   <h2>In eurem Browser</h2>
   <p>Damit ihr eure Antwort später ändern könnt, merkt sich euer Browser einen Schlüssel dazu und euren angefangenen Entwurf. Es gibt keine Werbung, keine Analysedienste und keine fremden Schriften.</p>
   <h2>Wer die Daten verarbeitet</h2>
-  <p>Die Seite wird über Vercel Inc. (USA) ausgeliefert, die Antworten liegen in einer Datenbank des Anbieters Neon. Beide verarbeiten beim Aufruf technisch nötige Daten wie die IP-Adresse. Google Maps, Google Kalender und WhatsApp werden erst geladen, wenn ihr den jeweiligen Link antippt.</p>
+  <p>Die Seite wird über Vercel Inc. (USA) ausgeliefert, die Antworten liegen in einer Datenbank des Anbieters Neon. <span id="betreut"></span>Beide verarbeiten beim Aufruf technisch nötige Daten wie die IP-Adresse. Google Maps, Google Kalender und WhatsApp werden erst geladen, wenn ihr den jeweiligen Link antippt.</p>
   <h2>Wie lange</h2>
   <p>Nach der Hochzeit löschen wir die Gästeliste, sobald wir sie nicht mehr brauchen.</p>
   <h2>Eure Rechte</h2>
@@ -33,12 +33,16 @@
 <script src="../config.js"></script>
 <script>
 {
+  const C = window.EINLADUNG;
+  if (C.farbe && C.farbe !== "olive") document.querySelector("link[rel=stylesheet]").href = `../farben/${C.farbe}/style.css`;
   const k = window.EINLADUNG.kontakt || {}, e = document.getElementById("wer");
   [["name", "Name"], ["strasse", "Straße und Hausnummer"], ["ort", "PLZ und Ort"], ["email", "E-Mail"]].forEach(([s, t]) => {
     const z = document.createElement(s === "email" && k[s] ? "a" : "span");
     z.textContent = k[s] || `${t} fehlt noch`; if (!k[s]) z.className = "fehlt"; else if (s === "email") z.href = `mailto:${k[s]}`;
     e.append(z, document.createElement("br"));
   });
+  // Kunden-Einladungen: den Anbieter nennen, der die Seite im Auftrag des Paares betreibt
+  if (/^\/e\//.test(location.pathname)) fetch("../api.php?a=angebot").then(r => r.json()).then(({ anbieter: a }) => { if (a?.name) document.getElementById("betreut").textContent = `Betrieben wird die Seite in unserem Auftrag von ${[a.name, a.strasse, a.ort, a.email].filter(Boolean).join(", ")}. `; }).catch(() => {});
 }
 </script>
 </body>

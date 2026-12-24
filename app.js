@@ -37,10 +37,18 @@ const T = {
   frist: new Date(C.rsvp.bis + "T12:00:00Z").toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", ...TZ }),
 };
 all("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
+const V = window.VORSCHAU; // 1 = Studio neben dem Formular, 2 = Entwurf mit Umschlag
 document.title = `Hochzeit ${p1.vorname} und ${p2.vorname}`;
 $("beispiel").hidden = !C.beispiel;
 $("ablauf").innerHTML = C.ablauf.map(([z, t, d, b]) => `<li><svg viewBox="0 0 100 100" aria-hidden="true">${BILD[b] || BILD.ringe}</svg><time>${esc(z)}</time><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("");
 $("infos").innerHTML = C.infos.map(([t, d, ...mehr]) => { const f = mehr.find(Array.isArray), b = mehr.find(x => typeof x === "string"); return `<div><svg viewBox="0 0 100 100" aria-hidden="true">${INFO[b] || INFO.herz}</svg><dt>${esc(t)}</dt><dd>${esc(d)}${f ? `<div class="farben">${f.map(c => `<i style="background:${esc(c)}"></i>`).join("")}</div>` : ""}</dd></div>`; }).join("");
+
+/* Leere Bereiche ausblenden. Die Spitzenkante darunter nimmt dann die Farbe des Bereichs, der wirklich darüber liegt. */
+const [tagB, ortB, wissenB] = [$("ablauf"), $("maps"), $("infos")].map(e => e.closest("section"));
+$("maps").parentElement.hidden = !C.ort.adresse;
+if (!C.ablauf.length) { tagB.hidden = true; ortB.style.setProperty("--vor", C.fotos?.length ? "#e2e3d1" : "var(--papier)"); }
+else if (C.fotos?.length) tagB.style.setProperty("--vor", "#e2e3d1");
+if (!C.infos.length) { wissenB.hidden = true; $("antwort").classList.remove("kante"); }
 
 /* Nach der Antwortfrist und nach dem Fest spricht die Seite anders */
 const vorbei = Date.now() > ende;
@@ -167,6 +175,8 @@ $("open").onclick = () => {
 
 $("runter").onclick = () => document.querySelector("header+section").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
 addEventListener("scroll", () => { if (scrollY > innerHeight * .25) $("runter").classList.add("weg"); }, { passive: true });
+
+if (V === 1) { cover.hidden = true; main.inert = false; document.body.classList.remove("zu"); document.body.classList.add("da", "vorschau"); }
 
 /* Was nicht zu sehen ist, steht still. Das schont den Akku. */
 const blick = new IntersectionObserver(l => l.forEach(e => e.target.classList.toggle("aus", !e.isIntersecting)), { rootMargin: "120px" });

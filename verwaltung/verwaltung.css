@@ -30,8 +30,8 @@ label{display:block;font-weight:700;margin:16px 0 5px}
 header{background:var(--dunkel);color:#edeee2;padding:22px 0 30px}
 header :focus-visible{outline-color:#fff}
 .kopf{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between}
-nav{display:flex;gap:8px 20px;align-items:center}nav a,nav button{color:inherit;font:15px Mulish,sans-serif;background:none;border:0;padding:12px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-#demo{font-size:14px;margin-top:6px}
+nav{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}nav a,nav button{color:inherit;font:15px Mulish,sans-serif;background:none;border:0;padding:12px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#demo,#offline{font-size:14px;margin-top:6px}#offline a{color:inherit}
 #zahlen{display:flex;flex-wrap:wrap;gap:14px clamp(24px,6vw,72px);margin:22px 0 20px;align-items:end}
 #zahlen b{display:block;font:400 42px/1 var(--titel);font-variant-numeric:lining-nums}#zahlen :first-child b{font-size:clamp(68px,10vw,96px);color:#b0b481;line-height:.9}
 #balken{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#54573a}

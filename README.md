@@ -18,6 +18,24 @@ Freiwillige Variablen:
 ### Statt der Datenbank: eigener Webspace mit PHP
 Den Inhalt von `server/` auf einen Webspace mit PHP 8.1+, `pdo_sqlite` und SSL laden, dort in `einstellungen.php` `startpasswort` und `schluessel` (mindestens 24 zufällige Zeichen) eintragen. In Vercel `BACKEND_URL` und `BACKEND_SCHLUESSEL` setzen und `DATABASE_URL` weglassen. In `rechtliches/index.html` den Anbieter anpassen.
 
+## Verkaufen: jedes Paar baut seine Einladung selbst
+| Adresse | Für wen |
+|---|---|
+| `/betreiber/` | Ihr: Paare anlegen, Zahlung vermerken, sperren, löschen, Preis und Zahlungslink |
+| `/start/` | Verkaufsseite. Selbst anmelden geht erst, wenn ihr es im Betreiber-Bereich einschaltet |
+| `/e/beispiel/` | Muster mit erfundenem Paar |
+| `/e/<paar>/` | Einladung eines Kunden, `/studio/` zum Gestalten, `/verwaltung/` für Gäste |
+| `/`, `/studio/`, `/verwaltung/` | Eure eigene Einladung |
+
+1. In Vercel `BETREIBER_PASSWORT` anlegen (mindestens 12 Zeichen, anders als alle übrigen) und neu deployen.
+2. `/betreiber/` öffnen, „Paar anlegen“, Zugangslink schicken. Er gilt 30 Tage und einmal.
+3. Das Paar gestaltet im Studio. Alles wird als Entwurf gespeichert. Online geht es erst nach „erhalten“ im Betreiber-Bereich und „Veröffentlichen“ im Studio.
+
+Passwort vergessen: neuen Zugangslink erstellen. Fotos liegen verkleinert in der Datenbank, rund 0,2 bis 0,5 MB pro Bild.
+Der Webspace mit PHP kann nur eine einzelne Einladung ohne Studio.
+
+**Technik:** `api/seite.mjs` liefert die Seiten aus, `api/gaeste.mjs` alle Daten. `lib/basis.mjs` Datenbank, Mandanten und Sitzungen, `lib/gaesteliste.mjs` Gäste, `lib/studio.mjs` Studio und Betreiber, `lib/konfig.mjs` Prüfung der Inhalte, `lib/farben.mjs` Farbwelten. Jede Abfrage auf Gäste und Bilder ist an die Nummer des Kunden gebunden. Nach einer neuen Farbwelt fehlt noch ihr Bild in `vorschaubilder/`.
+
 ## Einladen und sehen, wer geöffnet hat
 In der Verwaltung hat jeder Gast „Einladen“ mit WhatsApp, SMS, E-Mail, gedruckter Karte oder „Persönlich eingeladen“. „Karten drucken“ und „E-Mails senden“ erledigen viele Gäste auf einmal.
 - **Geöffnet:** Die Verwaltung zeigt, wann der persönliche Link geladen und wann der Umschlag geöffnet wurde. Es zählt der Link, nicht die Person: Wird er weitergeleitet, zählt das ebenfalls. Eure eigenen Aufrufe zählen nicht, solange ihr angemeldet seid. Ob nur die E-Mail geöffnet wurde, wird bewusst nicht gemessen.

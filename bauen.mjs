@@ -1,18 +1,13 @@
-// Läuft bei jedem Deploy auf Vercel: legt nur die öffentlichen Dateien nach dist/ und trägt Namen und volle Bildadresse für die Vorschau in WhatsApp & Co. ein.
+// Läuft bei jedem Deploy auf Vercel: legt nur die öffentlichen Dateien nach dist/ und erzeugt die Farbwelten.
+// Startseite und config.js fehlen hier absichtlich, sie kommen für jedes Paar aus api/seite.mjs.
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-const window = {};
-new Function("window", readFileSync("config.js", "utf8"))(window);
-const C = window.EINLADUNG, a = C.person1.vorname, b = C.person2.vorname;
-const h = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-const adresse = (C.adresse || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "")).replace(/\/*$/, "/");
-const datum = new Date(C.beginn).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin" });
-let s = readFileSync("index.html", "utf8");
-const setze = (muster, neu) => { if (!muster.test(s)) throw new Error(`In index.html fehlt ${muster}`); s = s.replace(muster, () => neu); };
-setze(/<title>.*?<\/title>/, `<title>${h(`Hochzeit ${a} und ${b}`)}</title>`);
-setze(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${h(`${a} & ${b} heiraten`)}">`);
-setze(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${h(`${datum}. Ihr seid eingeladen, öffnet den Umschlag.`)}">`);
-if (adresse !== "/") setze(/<meta property="og:image"[^>]*>/, `<meta property="og:image" content="${h(adresse)}vorschau.jpg">`);
+import { FARBEN, faerbe } from "./lib/farben.mjs";
 mkdirSync("dist", { recursive: true });
-for (const d of ["404.html", "app.js", "szenen.js", "config.js", "style.css", "symbol.svg", "symbol.png", "vorschau.jpg", "fonts", "fotos", "musik", "rechtliches", "verwaltung"]) cpSync(d, `dist/${d}`, { recursive: true });
-writeFileSync("dist/index.html", s);
-console.log("Vorschau eingetragen:", adresse);
+for (const d of ["404.html", "app.js", "szenen.js", "style.css", "symbol.svg", "symbol.png", "vorschau.jpg", "fonts", "fotos", "musik", "rechtliches", "verwaltung", "studio", "betreiber", "start"]) cpSync(d, `dist/${d}`, { recursive: true });
+for (const f of Object.keys(FARBEN)) {
+  mkdirSync(`dist/farben/${f}`, { recursive: true });
+  for (const d of ["style.css", "app.js", "szenen.js", "symbol.svg", "verwaltung/verwaltung.css", "verwaltung/karte.svg"])
+    writeFileSync(`dist/farben/${f}/${d.split("/").pop()}`, faerbe(readFileSync(d, "utf8"), f).replace(/url\((\.\.\/)?fonts\//g, "url(../../fonts/"));
+  cpSync(`vorschaubilder/${f}.jpg`, `dist/farben/${f}/vorschau.jpg`);
+}
+console.log(`Gebaut: ${Object.keys(FARBEN).length} Farbwelten`);

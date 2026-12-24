@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Einladung gestalten</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../symbol.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../verwaltung/verwaltung.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header class="oben">
+  <div><h1 class="paar" id="paar">Eure Einladung</h1><p id="stand" role="status">Wird geladen</p></div>
+  <nav><a href="../?vorschau=2" target="_blank" rel="noopener">Mit Umschlag ansehen</a><a href="../verwaltung/">Gäste und Antworten</a></nav>
+  <button class="btn hell" type="button" id="los" disabled>Veröffentlichen</button>
+</header>
+<div class="reiter" role="group" aria-label="Ansicht"><button type="button" id="rForm" aria-pressed="true">Bearbeiten</button><button type="button" id="rBild" aria-pressed="false">Vorschau</button></div>
+<div class="buehne">
+  <main id="form"><div id="lage"></div><div id="teile"></div></main>
+  <aside id="schau"><iframe id="bild" title="Vorschau eurer Einladung"></iframe></aside>
+</div>
+<p id="toast" role="status"></p>
+<script src="studio.js"></script>
+</body>
+</html>

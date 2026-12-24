@@ -6,12 +6,14 @@
  */
 const json = (daten, status) => Response.json(daten, { status, headers: { "Cache-Control": "no-store" } });
 
+import { slugAus } from "../lib/basis.mjs";
+
 async function weiter(anfrage) {
   const { BACKEND_URL, BACKEND_SCHLUESSEL, DATABASE_URL, POSTGRES_URL } = process.env;
   // Vercel setzt diesen Wert selbst, Besucher können ihn nicht fälschen
   const ip = (anfrage.headers.get("x-vercel-forwarded-for") || anfrage.headers.get("x-forwarded-for") || "").split(",")[0].trim();
   if (DATABASE_URL || POSTGRES_URL) return (await import("../lib/gaesteliste.mjs")).gaesteliste(anfrage, ip);
-  if (!BACKEND_URL) return json({ demo: true, fehler: "Diese Einladung ist eine Vorschau." }, 503);
+  if (!BACKEND_URL || slugAus(new URL(anfrage.url, "http://x"))) return json({ demo: true, fehler: "Diese Einladung ist eine Vorschau." }, 503);
   if (!BACKEND_SCHLUESSEL) return json({ fehler: "BACKEND_SCHLUESSEL fehlt in Vercel." }, 500);
 
   const kopf = { "X-Einladung-Schluessel": BACKEND_SCHLUESSEL };

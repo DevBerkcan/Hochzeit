@@ -1,0 +1,34 @@
+body{height:100svh;display:flex;flex-direction:column;overflow:hidden}
+.oben{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding:12px max(16px,2vw)}.oben>div{flex:1 1 220px}
+.oben .paar{font-size:34px}#stand{font-size:14px}
+.hell{background:#f8f8f3;border-color:#f8f8f3;color:#3c3e1f}.hell:hover{background:#cdd0b1;border-color:#cdd0b1;color:#3c3e1f}
+.reiter{display:none}
+.buehne{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px)}
+#form{overflow-y:auto;padding:24px max(16px,3vw) 80px;scrollbar-gutter:stable}#form>div{max-width:680px;margin:auto}
+#schau{background:#cdd0b1;padding:20px;display:grid}
+#bild{width:100%;height:100%;border:0;border-radius:26px;background:#f8f8f3;outline:7px solid #262b14}
+details{border-bottom:1px solid #c5c7b0}
+summary{display:flex;gap:12px;align-items:center;justify-content:space-between;cursor:pointer;padding:17px 0;font:400 23px/1.2 var(--titel);list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--akzent);border-width:0 2px 2px 0;rotate:45deg;margin-right:6px}details[open]>summary::after{rotate:225deg}
+.inh{padding-bottom:26px}.inh>p{font-size:15px}
+.paarweise{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 16px}
+fieldset{border:0;padding:0;margin:22px 0 0}legend{font:400 20px var(--titel);padding:0}
+.wahl{display:flex;flex-wrap:wrap;gap:8px}.wahl label{margin:0;font-weight:400;position:relative;cursor:pointer}
+.wahl input{position:absolute;opacity:0;inset:0;min-height:0;cursor:pointer}
+.wahl span{display:flex;gap:9px;align-items:center;min-height:44px;padding:0 14px;border:1px solid #8f9267;border-radius:30px;font-size:15px;background:#fff}
+.wahl :checked+span{outline:3px solid var(--akzent);outline-offset:-1px}.wahl :focus-visible+span{outline:3px solid var(--tinte);outline-offset:3px}
+.wahl i{width:16px;height:28px;margin-left:-9px}.wahl i:first-child{border-radius:14px 0 0 14px;margin-left:0}.wahl i:nth-child(3){border-radius:0 14px 14px 0}
+.ton span{width:44px;padding:0;border-radius:50%}
+.frage{font-weight:700;margin:16px 0 6px}
+.reihe{border:1px solid #c5c7b0;border-radius:10px;padding:4px 16px 16px;margin-top:14px;background:#fff}
+.reihe .werk{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+.werk button{min-width:44px;min-height:40px;padding:0 12px;border:1px solid #8f9267;border-radius:30px;background:none;color:var(--akzent);font:700 14px Mulish,sans-serif;cursor:pointer}.werk button:disabled{opacity:.35;cursor:default}.werk button:not(:disabled):hover{background:var(--hell)}
+.plus{margin-top:16px}
+.farbig{display:flex;flex-wrap:wrap;gap:8px}.farbig input{width:48px;padding:3px;height:46px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}.fotos .reihe{margin:0;padding:10px}.fotos img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:block}.fotos label{font-size:14px;margin-top:8px}.fotos .werk{justify-content:center}
+.karteL{background:var(--hell);border-radius:12px;padding:20px 22px;margin-bottom:18px}.karteL h2{font-size:24px;margin-bottom:6px}.karteL ul{margin:8px 0 0 20px}.karteL .tasten{margin-top:16px}.karteL code{font:15px Mulish,sans-serif;overflow-wrap:anywhere;font-weight:700}
+@media(max-width:860px){
+.reiter{display:grid;grid-template-columns:1fr 1fr;background:#3c3e1f}.reiter button{min-height:46px;border:0;background:none;color:#edeee2;font:700 15px Mulish,sans-serif;border-bottom:4px solid #0000;cursor:pointer}.reiter [aria-pressed=true]{border-color:#f3bf3c}
+.buehne{grid-template-columns:1fr}#schau{display:none;padding:0}#bild{border-radius:0;outline:0}.zeig #form{display:none}.zeig #schau{display:grid}
+.oben nav{gap:2px 18px}.oben nav a{padding:8px 0}.oben .paar{font-size:29px}
+}

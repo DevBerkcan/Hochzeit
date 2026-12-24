@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Betreiber</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../symbol.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../verwaltung/verwaltung.css">
+<style>#kunden{list-style:none}#kunden li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;padding:18px 0;border-top:1px solid #c5c7b0;align-items:center}#kunden h3{font:400 23px/1.2 var(--titel);margin:0 0 6px;overflow-wrap:anywhere}#kunden p{font-size:15px;overflow-wrap:anywhere}#kunden .leer{display:block;padding:40px 0}.tag{margin-right:6px}@media(max-width:800px){#kunden li{grid-template-columns:1fr}.akt{justify-content:flex-start}}h1{font:400 34px/1.2 var(--titel)}#link{user-select:all;overflow-wrap:anywhere;background:var(--hell);border-radius:8px;padding:12px;margin-top:12px;font-size:15px}</style>
+</head>
+<body>
+<main id="tor" hidden><form id="login"><h1>Betreiber</h1><p>Hier legt ihr Paare an und schaltet sie frei.</p><label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required><p class="err" id="torErr" role="alert"></p><button class="btn">Anmelden</button></form></main>
+<div id="app" hidden>
+  <header><div class="wrap"><div class="kopf"><h1>Einladungen verkaufen</h1><nav><a href="../e/beispiel/" target="_blank">Muster zeigen</a><a href="../start/" target="_blank">Verkaufsseite</a><button type="button" id="logout">Abmelden</button></nav></div><div id="zahlen"></div></div></header>
+  <main class="wrap"><div class="leiste"><label class="hid" for="suche">Paare suchen</label><input id="suche" type="search" placeholder="Paar oder Adresse suchen"><button class="btn" type="button" id="neu">Paar anlegen</button><button class="btn line" type="button" id="werte">Preis und Angaben</button></div><ul id="kunden"></ul></main>
+</div>
+<dialog id="dNeu" aria-labelledby="neuT"><form id="fNeu"><h2 id="neuT">Paar anlegen</h2>
+  <div class="zweig"><div><label for="n1">Vorname 1</label><input id="n1" maxlength="30" required></div><div><label for="n2">Vorname 2</label><input id="n2" maxlength="30" required></div></div>
+  <label for="nMail">E-Mail</label><input id="nMail" type="email" maxlength="200">
+  <label for="nSlug">Eigene Adresse</label><input id="nSlug" maxlength="34" placeholder="leer = vorname-und-vorname">
+  <label for="nNotiz">Notiz für euch</label><input id="nNotiz" maxlength="300">
+  <p class="err" id="neuErr" role="alert"></p><div class="tasten"><button class="btn">Anlegen</button><button class="btn line" type="button" data-zu>Abbrechen</button></div></form></dialog>
+<dialog id="dLink" aria-labelledby="linkT"><h2 id="linkT"></h2><p>Dieser Link gilt 30 Tage und nur einmal. Das Paar wählt damit sein eigenes Passwort. Er wird nur jetzt angezeigt.</p><p id="link"></p>
+  <div class="tasten"><button class="btn" type="button" id="kopie">Link kopieren</button><a class="btn line" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn line" id="mail">E-Mail</a><button class="btn line" type="button" data-zu>Schließen</button></div></dialog>
+<dialog id="dWerte" aria-labelledby="werteT"><form id="fWerte"><h2 id="werteT">Preis und Angaben</h2>
+  <label for="wPreis">Preis pro Einladung in Euro</label><input id="wPreis" type="number" min="1" max="100000" inputmode="numeric" required>
+  <label for="wLink">Zahlungslink</label><input id="wLink" type="url" maxlength="300" placeholder="https://buy.stripe.com/… oder PayPal"><p class="klein2">Leer = das Paar sieht nur eure Kontaktdaten.</p>
+  <label for="wName">Anbieter</label><input id="wName" maxlength="120"><label for="wStr">Straße und Hausnummer</label><input id="wStr" maxlength="120"><label for="wOrt">PLZ und Ort</label><input id="wOrt" maxlength="120"><label for="wMail">E-Mail</label><input id="wMail" type="email" maxlength="200"><label for="wTel">Telefon</label><input id="wTel" type="tel" maxlength="40">
+  <label class="haken"><input type="checkbox" id="wReg"> Paare dürfen sich auf der Verkaufsseite selbst anmelden</label>
+  <p class="err" id="werteErr" role="alert"></p><div class="tasten"><button class="btn">Speichern</button><button class="btn line" type="button" data-zu>Abbrechen</button></div></form></dialog>
+<dialog id="dWeg" aria-labelledby="wegT"><form id="fWeg"><h2 id="wegT"></h2><p>Einladung, Fotos, Gäste und alle Antworten werden endgültig gelöscht.</p><label for="wegS" id="wegL"></label><input id="wegS" autocomplete="off"><p class="err" id="wegErr" role="alert"></p><div class="tasten"><button class="btn">Endgültig löschen</button><button class="btn line" type="button" data-zu>Abbrechen</button></div></form></dialog>
+<p id="toast" role="status"></p>
+<script src="betreiber.js"></script>
+</body>
+</html>

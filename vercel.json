@@ -1,14 +1,52 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "buildCommand": "node bauen.mjs",
   "outputDirectory": "dist",
   "trailingSlash": true,
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/api/seite"
+    },
+    {
+      "source": "/config.js",
+      "destination": "/api/seite?t=config"
+    },
+    {
       "source": "/api.php",
       "destination": "/api/gaeste"
+    },
+    {
+      "source": "/bild/:id([0-9a-f]+)\\.jpg",
+      "destination": "/api/seite?bild=:id"
+    },
+    {
+      "source": "/e/:k/",
+      "destination": "/api/seite?k=:k"
+    },
+    {
+      "source": "/e/:k/config.js",
+      "destination": "/api/seite?k=:k&t=config"
+    },
+    {
+      "source": "/e/:k/api.php",
+      "destination": "/api/gaeste?k=:k"
+    },
+    {
+      "source": "/e/:k/bild/:id([0-9a-f]+)\\.jpg",
+      "destination": "/api/seite?k=:k&bild=:id"
+    },
+    {
+      "source": "/e/:k/:teil(verwaltung|studio|rechtliches)/",
+      "destination": "/:teil/index.html"
+    },
+    {
+      "source": "/e/:k/:pfad+",
+      "destination": "/:pfad+"
     }
   ],
   "headers": [
@@ -34,7 +72,7 @@
       ]
     },
     {
-      "source": "/(fonts|musik)/(.*)",
+      "source": "/(e/[^/]+/)?(fonts|musik)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -42,5 +80,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/*.mjs": {
+      "includeFiles": "{index.html,404.html,config.js}"
+    }
+  }
 }

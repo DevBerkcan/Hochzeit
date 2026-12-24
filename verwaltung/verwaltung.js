@@ -14,6 +14,8 @@ let api = async (a, daten) => {
 };
 const toast = t => { const e = $("toast"); e.textContent = t; e.classList.add("an"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("an"), 3500); };
 
+if (C.farbe && C.farbe !== "olive") { document.querySelector("link[rel=stylesheet]").href = `../farben/${C.farbe}/verwaltung.css`; $("symbol").href = `../farben/${C.farbe}/symbol.svg`; }
+
 /* Ohne verbundenen Webspace: erfundene Gäste zeigen */
 const demo = () => { const s = document.createElement("script"); s.src = "demo.js"; s.onload = () => { api = window.API; istDemo = true; $("demo").hidden = false; $("csv").hidden = $("logout").hidden = true; laden(); }; document.body.append(s); };
 
@@ -26,14 +28,14 @@ const tor = neu => {
   $("pw").autocomplete = neu ? "new-password" : "current-password"; $("pw").value = ""; $("pw").focus();
 };
 const laden = async () => {
-  try { const l = await api("liste"); G = l.gaeste; mailGeht = l.mail; $("tor").hidden = true; $("app").hidden = false; zeichne(); }
+  try { const l = await api("liste"); G = l.gaeste; mailGeht = l.mail; $("tor").hidden = true; if (C.knapp) return location.reload(); $("app").hidden = false; $("offline").hidden = l.online !== false; $("zumStudio").hidden = l.online === undefined; zeichne(); }
   catch (e) { if (e.demo) return demo(); if (e.code === 401 || e.code === 409) tor(e.code === 409); else { if ($("app").hidden) tor(false); $("torErr").textContent = e.message; toast(e.message); } }
 };
 $("login").onsubmit = async e => {
   e.preventDefault(); $("torErr").textContent = "";
   try {
     const r = await api(neuesPw ? "passwort" : "login", { passwort: $("pw").value });
-    if (r.neu) tor(true); else { await laden(); $("pw").value = ""; }
+    if (r.neu) tor(true); else if (neuesPw && zugang) location.href = "../studio/"; else if (zurueck) location.href = "../studio/"; else { await laden(); $("pw").value = ""; }
   } catch (x) { $("torErr").textContent = x.message; }
 };
 $("logout").onclick = async () => {
@@ -173,7 +175,7 @@ const auswahl = (sel, l) => { sel.innerHTML = l.map(([k, t, g]) => `<option valu
 let kGruppen = {};
 const qr = t => { const q = qrcode(0, "M"); q.addData(t); q.make(); const n = q.getModuleCount(); let d = ""; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return `<svg class="qr" viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><path fill="#f8f8f3" d="M-4-4h${n + 8}v${n + 8}h-${n + 8}z"/><path fill="#262b14" d="${d}"/></svg>`; };
 const feier = new Date(C.beginn), Z = { timeZone: "Europe/Berlin" };
-const karte = g => `<div class="karte"><img src="karte.svg" alt=""><div class="inhalt"><p class="fuer${g.name.length > 26 ? " lang" : ""}">Für ${esc(g.name)}</p><p>Wir heiraten</p><p class="namen">${esc(p1)}<i>&amp;</i>${esc(p2)}</p><p>${feier.toLocaleDateString("de-DE", { ...Z, weekday: "long", day: "numeric", month: "long", year: "numeric" })}<br>${feier.toLocaleTimeString("de-DE", { ...Z, hour: "2-digit", minute: "2-digit" })} Uhr, ${esc(C.ort.name)}</p>${qr(link(g))}<p class="scan">Mit der Handykamera scannen und bis zum ${frist} antworten</p><p class="url">${esc(link(g).replace(/^https?:\/\//, ""))}</p>${istDemo ? '<p class="muster">Muster</p>' : ""}</div></div>`;
+const karte = g => `<div class="karte"><img src="${C.farbe && C.farbe !== "olive" ? `../farben/${C.farbe}/` : ""}karte.svg" alt=""><div class="inhalt"><p class="fuer${g.name.length > 26 ? " lang" : ""}">Für ${esc(g.name)}</p><p>Wir heiraten</p><p class="namen">${esc(p1)}<i>&amp;</i>${esc(p2)}</p><p>${feier.toLocaleDateString("de-DE", { ...Z, weekday: "long", day: "numeric", month: "long", year: "numeric" })}<br>${feier.toLocaleTimeString("de-DE", { ...Z, hour: "2-digit", minute: "2-digit" })} Uhr, ${esc(C.ort.name)}</p>${qr(link(g))}<p class="scan">Mit der Handykamera scannen und bis zum ${frist} antworten</p><p class="url">${esc(link(g).replace(/^https?:\/\//, ""))}</p>${istDemo ? '<p class="muster">Muster</p>' : ""}</div></div>`;
 const kWahl = () => kGruppen[$("karWer").value] || [];
 const kZeige = () => { const l = kWahl(); $("karBild").innerHTML = l.length ? karte(l[0]) : "<p>Hier gibt es gerade keine Gäste.</p>"; $("karDruck").disabled = !l.length; $("karDruck").textContent = l.length === 1 ? "Karte drucken" : `${l.length} Karten drucken`; };
 const kartenAuf = g => {
@@ -262,5 +264,10 @@ $("impF").onsubmit = async e => {
   if (gaeste.length > 500) { $("impErr").textContent = "Bitte höchstens 500 Einträge auf einmal einfügen."; return; }
   try { const r = await api("import", { gaeste }); $("imp").close(); await laden(); toast(`${r.anzahl} ${r.anzahl === 1 ? "Eintrag" : "Einträge"} angelegt`); } catch (x) { $("impErr").textContent = x.message; }
 };
-laden();
+/* Zugangslink vom Anbieter: #zugang=… meldet einmalig an, danach wählt das Paar sein Passwort */
+const zugang = /^#zugang=([0-9a-f]{32})$/.exec(location.hash)?.[1], zurueck = location.hash === "#studio";
+if (zugang) {
+  history.replaceState(null, "", location.pathname);
+  api("login", { passwort: zugang }).then(() => tor(true), x => { tor(false); $("torErr").textContent = x.code === 401 ? "Dieser Zugangslink wurde schon benutzt. Meldet euch mit eurem Passwort an oder lasst euch einen neuen schicken." : x.message; });
+} else laden();
 }

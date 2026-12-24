@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Digitale Hochzeitseinladung selbst gestalten</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../symbol.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../verwaltung/verwaltung.css">
+<style>
+h1{font:400 clamp(32px,5.4vw,62px)/1.08 var(--titel);text-wrap:balance}h2{font-size:clamp(28px,3.4vw,38px);text-wrap:balance}
+header{padding:clamp(36px,6vw,80px) 0}.zweis{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,360px);gap:clamp(32px,6vw,90px);align-items:center}
+header p{font-size:19px;max-width:32em;margin-top:20px}.preis{font:400 24px var(--titel)!important}.tasten .btn{font-size:17px;padding:14px 24px}
+.hell{background:#f8f8f3;border-color:#f8f8f3;color:#3c3e1f}header .line{color:#f8f8f3;border-color:#f8f8f3}
+iframe{width:100%;height:min(640px,78svh);border:0;border-radius:28px;outline:8px solid #262b14;background:#cdd0b1}
+section{padding:clamp(48px,7vw,90px) 0}.kann{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:30px 56px;margin-top:34px}.kann h3{font:400 23px var(--titel);margin:0 0 6px}
+#mach{background:var(--hell)}#mach form{background:var(--papier);border-radius:12px;padding:clamp(22px,4vw,34px)}#mach form .btn{margin-top:20px;width:100%}
+footer{padding:36px 0 50px;font-size:15px}footer a{color:inherit}@media(max-width:800px){.zweis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap zweis"><div><h1>Eure Hochzeitseinladung, die sich wie ein Brief öffnen lässt</h1><p>Mit Wachssiegel, Klaviermusik und zwei kleinen Figuren, die eure Geschichte erzählen. Ihr gestaltet alles selbst und seht sofort, wer kommt.</p><p class="preis" id="preis" hidden></p><p class="tasten"><a class="btn hell" href="#mach">Einladung gestalten</a><a class="btn line" href="../e/beispiel/" target="_blank">Muster ansehen</a></p></div>
+<iframe src="../e/beispiel/" title="Muster einer Einladung" loading="lazy"></iframe></div></header>
+<section><div class="wrap"><h2>Das bekommt ihr</h2><div class="kann">
+<div><h3>Euer Aussehen</h3><p>Sieben Farbwelten, eure Fotos und Figuren mit eurer Frisur, Hautfarbe, Brille oder Kopftuch.</p></div>
+<div><h3>Eure Geschichte</h3><p>Vom ersten Kaffee bis zum Antrag. Beim Scrollen laufen eure Figuren von Szene zu Szene.</p></div>
+<div><h3>Persönliche Links</h3><p>Jeder Gast bekommt seine eigene Einladung per WhatsApp, SMS, E-Mail oder als Karte mit QR-Code.</p></div>
+<div><h3>Alle Antworten an einem Ort</h3><p>Zusagen, Menüs und Allergien, dazu, wer die Einladung schon geöffnet hat.</p></div>
+</div></div></section>
+<section id="mach"><div class="wrap zweis"><div><h2>Kostenlos gestalten, erst zum Verschicken bezahlen</h2><p style="margin-top:14px">Legt los und probiert alles aus. Wenn euch eure Einladung gefällt, schalten wir sie nach der Zahlung frei.</p></div>
+<div><form id="form" hidden><label for="v1">Vorname 1</label><input id="v1" maxlength="30" required><label for="v2">Vorname 2</label><input id="v2" maxlength="30" required><label for="mail">E-Mail</label><input id="mail" type="email" maxlength="200" autocomplete="email" required><label for="pw">Passwort, mindestens 10 Zeichen</label><input id="pw" type="password" minlength="10" maxlength="200" autocomplete="new-password" required>
+<label class="haken"><input type="checkbox" id="ok" required> <span>Wir haben die <a href="#anbieter">Hinweise zum Datenschutz</a> gelesen</span></label><p class="err" id="err" role="alert"></p><button class="btn">Kostenlos anfangen</button></form><p id="zu" hidden></p></div></div></section>
+<footer id="anbieter"><div class="wrap"><h2>Anbieter und Datenschutz</h2><p id="wer" style="margin:12px 0"></p><p style="max-width:44em">Wir speichern eure Angaben, damit ihr eure Einladung gestalten und verschicken könnt. Die Seite läuft bei Vercel Inc. (USA), die Datenbank bei Neon. Für die Anmeldung setzen wir ein technisch nötiges Cookie, Werbung und Analyse gibt es nicht. Ihr könnt jederzeit Auskunft, Berichtigung oder Löschung verlangen.</p></div></footer>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const api = async (a, d) => { const r = await fetch(`../api.php?a=${a}`, d ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) } : {}), j = await r.json().catch(() => ({ fehler: "Bitte versucht es gleich noch einmal." })); if (!r.ok) throw new Error(j.fehler); return j; };
+  api("angebot").then(o => {
+    const n = o.anbieter; $("preis").textContent = `Einmalig ${o.preis} €, kein Abo`; $("preis").hidden = false;
+    $("wer").textContent = [n.name, n.strasse, n.ort, n.email, n.telefon].filter(Boolean).join(", ") || "Die Angaben des Anbieters folgen.";
+    $("form").hidden = !o.registrierung; $("zu").hidden = o.registrierung;
+    $("zu").textContent = `Zurzeit legen wir neue Einladungen auf Anfrage an.${n.email ? ` Schreibt uns: ${n.email}` : ""}`;
+  }).catch(() => { $("zu").hidden = false; $("zu").textContent = "Die Anmeldung ist gerade nicht erreichbar."; });
+  $("form").onsubmit = async e => {
+    e.preventDefault(); const b = $("form").querySelector("button"); b.disabled = true; $("err").textContent = "";
+    try { const r = await api("registrieren", { vorname1: $("v1").value, vorname2: $("v2").value, email: $("mail").value, passwort: $("pw").value, einverstanden: $("ok").checked }); location.href = `../e/${r.slug}/studio/`; }
+    catch (x) { $("err").textContent = x.message; b.disabled = false; }
+  };
+}
+</script>
+</body>
+</html>
