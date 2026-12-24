@@ -50,12 +50,12 @@ const feld = W => {
 <path fill="none" stroke="${stiel}" stroke-width="8" d="M0 0Q0 ${-h * .6} ${d} ${-h}"/>${blatt(h * .72, 1, ...bl)}${blatt(h * .58, -1, ...bl)}
 <g transform="translate(${d} ${-h + 3}) rotate(${d * .5})">${kopf(f)}</g></g></g>`;
   }).join("");
-  return `<path fill="#e6b9ae" d="M0 330Q${W*.25} 250 ${W*.53} 310T${W} 280V480H0Z"/>` +
+  return `<g class="welle"><path fill="#e6b9ae" d="M0 330Q${W*.25} 250 ${W*.53} 310T${W} 280V480H0Z"/>` +
     reihe(Math.round(W / 46), 420, .5, .62, "#8dab84", ["#8dab84", "#a3bd98"]) +
-    `<path fill="#7f9f74" d="M0 400Q${W*.33} 370 ${W*.66} 400T${W} 390V480H0Z"/>` +
+    `</g><g class="welle">` + `<path fill="#7f9f74" d="M0 400Q${W*.33} 370 ${W*.66} 400T${W} 390V480H0Z"/>` +
     reihe(Math.round(W / 71), 470, .82, 1, "#5d8759", ["#4f7a4f", "#6d9866"]) +
     `<path fill="#47704a" d="M0 455Q${W*.25} 435 ${W*.58} 455T${W} 445V485H0Z"/>` +
-    reihe(Math.round(W / 118), 510, 1.12, 1, "#3f6a45", ["#2f5638", "#47754c"]);
+    `</g><g class="welle">` + reihe(Math.round(W / 118), 510, 1.12, 1, "#3f6a45", ["#2f5638", "#47754c"]) + "</g>";
 };
 all(".field").forEach(f => f.innerHTML = feld(+f.dataset.w));
 
@@ -63,23 +63,26 @@ all(".field").forEach(f => f.innerHTML = feld(+f.dataset.w));
 const ROSA = ["#e9899b", "#f3a5b3", "#f9c3cb", "#d9657b"], ROT = ["#a3152f", "#c4213c", "#dd4259", "#7d0f24"], CREME = ["#f1d3c6", "#f9e5da", "#fff6ef", "#dfae9c"], WEIN = ["#6b1238", "#862148", "#a33a65", "#4b0c27"];
 const rose = (x, y, k, [a, b, c, d], w = 0) => {
   const ring = (n, r, l, q, f, v) => Array.from({ length: n }, (_, i) => `<ellipse cx="${r}" rx="${l}" ry="${q}" fill="${i % 2 ? f[0] : f[1]}" transform="rotate(${i * 360 / n + v})"/>`).join("");
-  return `<g transform="translate(${x} ${y}) scale(${k}) rotate(${w})" stroke="${d}" stroke-opacity=".32" stroke-width="1.2">${ring(8, 24, 16, 18, [a, b], 0)}${ring(7, 16, 13, 14, [b, c], 20)}${ring(5, 8.5, 9.5, 10, [c, b], 8)}<circle r="8" fill="${a}"/><path fill="none" stroke-opacity=".8" stroke-width="1.8" stroke-linecap="round" d="M-4 1A4.5 4.5 0 1 1 3 4M1-1A2 2 0 0 1 0 2"/></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${k}) rotate(${w})"><g class="bl" stroke="${d}" stroke-opacity=".32" stroke-width="1.2">${ring(8, 24, 16, 18, [a, b], 0)}${ring(7, 16, 13, 14, [b, c], 20)}${ring(5, 8.5, 9.5, 10, [c, b], 8)}<circle r="8" fill="${a}"/><path fill="none" stroke-opacity=".8" stroke-width="1.8" stroke-linecap="round" d="M-4 1A4.5 4.5 0 1 1 3 4M1-1A2 2 0 0 1 0 2"/></g></g>`;
 };
-const zweig = (x, y, w, k = 1, n = 7, f = ["#6f9279", "#93b096"]) => `<g transform="translate(${x} ${y}) rotate(${w}) scale(${k})"><path fill="none" stroke="#5c7d63" stroke-width="2.5" d="M0 0Q${n * 9}-10 ${n * 18} 0"/>${Array.from({ length: n }, (_, i) => {
+const zweig = (x, y, w, k = 1, n = 7, f = ["#6f9279", "#93b096"]) => `<g transform="translate(${x} ${y}) rotate(${w}) scale(${k})"><g class="zw"><path fill="none" stroke="#5c7d63" stroke-width="2.5" d="M0 0Q${n * 9}-10 ${n * 18} 0"/>${Array.from({ length: n }, (_, i) => {
   const px = 14 + i * 17, py = -4.5 * Math.sin(px / (n * 18) * Math.PI), g = 1 - i / n * .55;
   return `<g transform="translate(${px} ${py}) scale(${g})"><ellipse cx="7" cy="-13" rx="9" ry="13" fill="${f[0]}" transform="rotate(24)"/><ellipse cx="7" cy="13" rx="9" ry="13" fill="${f[1]}" transform="rotate(-24)"/></g>`;
-}).join("")}<ellipse cx="${n * 18 + 5}" rx="8" ry="4" fill="${f[1]}"/></g>`;
-const schleier = (x, y, w, k = 1) => `<g transform="translate(${x} ${y}) rotate(${w}) scale(${k})"><path fill="none" stroke="#7b9a80" stroke-width="1.5" d="M0 0 70 0M22 0 50-22M22 0 48 20M42 0 72-14M42 0 70 15"/>${[[72, 0], [52, -23], [50, 21], [74, -15], [72, 16], [60, -9], [38, -14], [36, 12]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#fffafa" stroke="#f3c5cc"/>`).join("")}</g>`;
+}).join("")}<ellipse cx="${n * 18 + 5}" rx="8" ry="4" fill="${f[1]}"/></g></g>`;
+const schleier = (x, y, w, k = 1) => `<g transform="translate(${x} ${y}) rotate(${w}) scale(${k})"><g class="zw"><path fill="none" stroke="#7b9a80" stroke-width="1.5" d="M0 0 70 0M22 0 50-22M22 0 48 20M42 0 72-14M42 0 70 15"/>${[[72, 0], [52, -23], [50, 21], [74, -15], [72, 16], [60, -9], [38, -14], [36, 12]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#fffafa" stroke="#f3c5cc"/>`).join("")}</g></g>`;
 
 /* Blumenbogen um die Namen */
 const auf = (g, r = 262) => [300 + r * Math.cos(g * Math.PI / 180), 300 + r * Math.sin(g * Math.PI / 180)].map(Math.round);
 $("bogen").innerHTML = `<path fill="#e7a9b3" opacity=".45" d="M52 920V312A256 256 0 0 1 564 312V920Z"/><path fill="#fffafa" d="M40 920V300A260 260 0 0 1 560 300V920Z"/>
-<path fill="none" stroke="#c99a4e" stroke-width="2.5" d="M56 920V300A244 244 0 0 1 544 300V920"/><path fill="none" stroke="#c99a4e" d="M64 920V300A236 236 0 0 1 536 300V920"/>` +
+<path class="gold" pathLength="1" fill="none" stroke="#c99a4e" stroke-width="2.5" d="M56 920V300A244 244 0 0 1 544 300V920"/><path class="gold" pathLength="1" fill="none" stroke="#c99a4e" d="M64 920V300A236 236 0 0 1 536 300V920"/>` +
   [[178, 96, 1.1], [190, 118, .9], [212, 215, .9], [232, 250, .8], [262, 285, .8], [292, 22, 1.1], [300, 40, 1], [285, 330, .8]].map(([g, w, k]) => zweig(...auf(g), w, k)).join("") +
   [[196, 150, 1], [222, 235, 1], [248, 262, 1], [274, 290, 1], [298, 5, .9]].map(([g, w, k]) => schleier(...auf(g), w, k)).join("") +
   [[183, .62, CREME], [194, .85, ROSA], [209, 1.15, ROT], [227, 1.35, CREME], [244, 1.05, WEIN], [259, 1.45, ROSA], [276, 1.1, ROT], [290, .85, CREME], [301, .6, ROSA]].map(([g, k, f], i) => rose(...auf(g, 262 + (i % 2 ? 8 : -4)), k, f, i * 25)).join("") +
   zweig(556, 590, -96, .9) + zweig(556, 660, 84, 1) + zweig(566, 640, -30, .55, 4) + schleier(552, 590, -120, .9) + schleier(556, 690, 110, .9) +
   rose(560, 575, .7, CREME) + rose(552, 632, 1.15, ROT, 20) + rose(568, 694, .85, ROSA, 40);
+
+$("bogen").querySelectorAll(".zw").forEach((e, i) => e.style.setProperty("--i", i));
+$("bogen").querySelectorAll(".bl").forEach((e, i) => e.style.setProperty("--i", i));
 
 const ecke = zweig(150, 60, 12, 1.4, 8) + zweig(60, 150, 78, 1.4, 8) + zweig(120, 120, 45, 1.3, 7) + zweig(170, 30, -4, 1.1) + schleier(150, 110, 25, 1.4) + schleier(90, 160, 65, 1.4) +
   rose(40, 40, 2.2, ROT) + rose(125, 55, 1.6, CREME, 30) + rose(52, 135, 1.7, ROSA, 10) + rose(118, 128, 1.2, WEIN) + rose(190, 28, 1, ROSA) + rose(24, 208, 1.1, CREME, 50);
@@ -109,8 +112,7 @@ all(".regen").forEach(e => regen(e, 18));
   $("blatt").innerHTML = `<h3>${start.toLocaleDateString("de-DE", { month: "long", year: "numeric", ...TZ })}</h3><div>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(t => `<b>${t}</b>`).join("")}${"<i></i>".repeat(vor)}${Array.from({ length: tage }, (_, i) => i + 1 === teil.day ? `<strong><svg viewBox="0 0 60 56" aria-hidden="true"><path fill="#c9243f" d="M30 54C-14 26 4-8 30 11 56-8 74 26 30 54Z"/></svg><span>${i + 1}</span></strong>` : `<span>${i + 1}</span>`).join("")}</div>`;
 }
 
-/* Geschichte und Fotos erscheinen, sobald sie in config.js stehen */
-if (C.geschichte?.length) { $("geschichte").hidden = false; document.querySelector("#geschichte ol").innerHTML = C.geschichte.map(([j, t, d]) => `<li><b>${esc(j)}</b><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join(""); }
+/* Fotos erscheinen, sobald sie in config.js stehen */
 if (C.fotos?.length) { $("fotos").hidden = false; document.querySelector(".rolle").innerHTML = C.fotos.map(([u, t]) => `<img loading="lazy" src="${esc(u)}" alt="${esc(t || "")}">`).join(""); }
 $("liner").innerHTML = [[130, 62, .5, 0], [215, 112, .55, 3], [280, 180, .62, 0], [345, 112, .55, 2], [430, 62, .5, 4], [280, 82, .5, 2]].map(([x, y, k, f]) => `<g transform="translate(${x} ${y}) scale(${k} ${-k}) translate(0 50)">${kopf(FARBEN[f])}</g>`).join("");
 
@@ -129,15 +131,19 @@ ${[355, 430, 730, 805].map(x => bogen(x, 258, 36, 34, "#f7c948") + bogen(x, 350,
 ${[535, 635].map(x => bogen(x, 246, 30, 34, "#f7c948")).join("")}${bogen(568, 372, 64, 66, "#731a3f")}<path stroke="#a84a70" stroke-width="2" d="M600 274V372"/>
 <path fill="#5d8759" d="M0 366Q600 346 1200 366V400H0Z"/><path fill="#fbdcd2" d="M574 372H626L672 400H528Z"/>
 ${baum(228, .62, "#47704a", "#5d8759")}${baum(985, .6, "#47704a", "#5d8759")}
+<g class="auto"></g>
 <path fill="none" stroke="#3d0a20" stroke-width="2" d="M${birnen.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")}"/>${birnen.map(([x, y]) => `<circle cx="${x}" cy="${y + 7}" r="6" fill="#ffe08a" stroke="#d9971c"/>`).join("")}`;
+
+window.MALE = { rose, zweig, schleier, baum, kopf, esc, ROSA, ROT, CREME, WEIN, FARBEN }; // für szenen.js
 
 /* Umschlag */
 const cover = $("cover"), main = $("main");
 document.body.classList.add("zu");
 $("open").onclick = () => {
   cover.classList.add("auf"); $("open").disabled = true; spiele();
+  setTimeout(() => document.body.classList.add("da"), matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 2700);
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  setTimeout(() => { main.inert = false; document.body.classList.remove("zu"); $("musik").hidden = !C.musik; scrollTo(0, 0); }, ruhig ? 50 : 2600);
+  setTimeout(() => { main.inert = false; document.body.classList.remove("zu"); $("musik").hidden = !C.musik; scrollTo(0, 0); }, ruhig ? 50 : 3100);
 };
 
 /* Countdown */

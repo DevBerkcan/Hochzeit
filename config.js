@@ -27,12 +27,14 @@ window.EINLADUNG = {
     ["21:00", "Party", "Erster Tanz, dann gehört die Fläche euch", "tanz"],
   ],
 
-  // Eure Geschichte, z. B. ["2021", "Kennengelernt", "Auf einer Feier in Köln."]. Leer = Bereich ausgeblendet
+  // Eure Geschichte als kleine Bilderreise. Letzter Wert ist die Kulisse: cafe, meer, umzug, berg oder fest.
+  // Bei "berg" kniet er mit dem Ring, bei "fest" tragen beide Hochzeitskleidung. Leer = Bereich ausgeblendet
   geschichte: [
-    ["2021", "Der erste Kaffee", "Eigentlich nur eine halbe Stunde. Am Ende hat uns das Café hinausgekehrt."],
-    ["2022", "Der erste Urlaub", "Eine Woche am Meer, zwei Sonnenbrände und die Erkenntnis, dass wir überall zu Hause sind."],
-    ["2024", "Die erste Wohnung", "Vierter Stock ohne Aufzug. Wer beim Umzug geholfen hat, weiß Bescheid."],
-    ["2026", "Die Frage", "Ein Berg, ein Ring, zitternde Hände und ein sehr schnelles Ja."],
+    ["2021", "Der erste Kaffee", "Eigentlich nur eine halbe Stunde. Am Ende hat uns das Café hinausgekehrt.", "cafe"],
+    ["2022", "Der erste Urlaub", "Eine Woche am Meer, zwei Sonnenbrände und die Erkenntnis: Zu zweit ist es überall schön.", "meer"],
+    ["2024", "Die erste Wohnung", "Vierter Stock ohne Aufzug. Wer beim Umzug geholfen hat, weiß Bescheid.", "umzug"],
+    ["2026", "Die Frage", "Ein Berg, ein Ring, zitternde Hände und ein sehr schnelles Ja.", "berg"],
+    ["2027", "Und jetzt fehlt nur ihr", "Das schönste Kapitel möchten wir mit euch zusammen schreiben.", "fest"],
   ],
 
   // Eure Bilder, z. B. ["fotos/wir.jpg", "Beschreibung des Bildes"]. Leer = Bereich ausgeblendet
