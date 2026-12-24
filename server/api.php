@@ -23,6 +23,13 @@ set_exception_handler(function (Throwable $e) {
 $E = require __DIR__ . '/einstellungen.php';
 if (!extension_loaded('pdo_sqlite')) fehler('Auf diesem Server fehlt die PHP-Erweiterung pdo_sqlite.', 500);
 
+$ip = $_SERVER['REMOTE_ADDR'] ?? '';
+if ($E['schluessel'] !== '') {
+    if (strlen($E['schluessel']) < 24) fehler('Der Schlüssel in einstellungen.php ist zu kurz (mindestens 24 Zeichen).', 500);
+    if (!hash_equals($E['schluessel'], $_SERVER['HTTP_X_EINLADUNG_SCHLUESSEL'] ?? '')) fehler('Kein Zugriff', 403);
+    $ip = $_SERVER['HTTP_X_EINLADUNG_IP'] ?? $ip; // echte Besucher-IP, sonst teilen sich alle die Bremse
+}
+
 /* Zufälliger Dateiname: schützt auch dort, wo .htaccess nicht gilt */
 function db(): PDO {
     static $db;
@@ -54,8 +61,9 @@ function setze(string $k, string $v): void { frage('INSERT INTO werte VALUES(?,?
 
 /* Bremse gegen Passwortraten und Formularspam. IP nur als Hash, höchstens eine Stunde lang. */
 function bremse(string $art, int $max): void {
+    global $ip;
     if (!wert('salz')) setze('salz', bin2hex(random_bytes(16)));
-    $wer = hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', wert('salz'));
+    $wer = hash_hmac('sha256', $ip, wert('salz'));
     frage('DELETE FROM versuche WHERE zeit<?', [time() - 3600]);
     if (frage('SELECT COUNT(*) FROM versuche WHERE art=? AND wer=?', [$art, $wer])->fetchColumn() >= $max)
         fehler('Zu viele Versuche. Bitte in einer Stunde noch einmal probieren.', 429);
@@ -127,7 +135,7 @@ if ($a === '') {
 /* ---------- Für das Paar ---------- */
 $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 session_name('hochzeit' . substr(md5(__DIR__), 0, 8)); // mehrere Paare auf einer Domain bleiben getrennt
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => $https, 'path' => rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/') . '/']);
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => $https, 'path' => '/']);
 ini_set('session.use_strict_mode', '1');
 session_start();
 

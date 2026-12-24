@@ -3,17 +3,19 @@ const C = window.EINLADUNG, $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const p1 = C.person1.vorname, p2 = C.person2.vorname, MENUE = C.rsvp.menue || [];
 document.querySelectorAll(".paar").forEach(e => e.textContent = `${p1} & ${p2}`);
-const basis = window.BASIS || new URL("../", location.href).href;
+const basis = new URL("../", location.href).href;
 let G = [], filter = "alle", offenId = 0, neuesPw = false;
 
-/* Eine Vorschau kann window.API setzen, sonst spricht die Seite mit api.php */
-const api = window.API || (async (a, daten) => {
+let api = async (a, daten) => {
   const r = await fetch(`../api.php?a=${a}`, daten ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) } : {});
   const j = await r.json().catch(() => ({ fehler: "Der Server antwortet nicht richtig. Läuft auf dem Webspace PHP 8.1 oder neuer?" }));
-  if (!r.ok || j.fehler) throw Object.assign(new Error(j.fehler || "Unbekannter Fehler"), { code: r.status });
+  if (!r.ok || j.fehler) throw Object.assign(new Error(j.fehler || "Unbekannter Fehler"), { code: r.status, demo: j.demo });
   return j;
-});
+};
 const toast = t => { const e = $("toast"); e.textContent = t; e.classList.add("an"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("an"), 3500); };
+
+/* Ohne verbundenen Webspace: erfundene Gäste zeigen */
+const demo = () => { const s = document.createElement("script"); s.src = "demo.js"; s.onload = () => { api = window.API; $("demo").hidden = false; $("csv").hidden = $("logout").hidden = true; laden(); }; document.body.append(s); };
 
 /* Anmeldung */
 const tor = neu => {
@@ -25,7 +27,7 @@ const tor = neu => {
 };
 const laden = async () => {
   try { G = (await api("liste")).gaeste; $("tor").hidden = true; $("app").hidden = false; zeichne(); }
-  catch (e) { if (e.code === 401 || e.code === 409) tor(e.code === 409); else { if ($("app").hidden) tor(false); $("torErr").textContent = e.message; toast(e.message); } }
+  catch (e) { if (e.demo) return demo(); if (e.code === 401 || e.code === 409) tor(e.code === 409); else { if ($("app").hidden) tor(false); $("torErr").textContent = e.message; toast(e.message); } }
 };
 $("login").onsubmit = async e => {
   e.preventDefault(); $("torErr").textContent = "";
@@ -133,6 +135,5 @@ $("impF").onsubmit = async e => {
   if (gaeste.length > 500) { $("impErr").textContent = "Bitte höchstens 500 Einträge auf einmal einfügen."; return; }
   try { const r = await api("import", { gaeste }); $("imp").close(); await laden(); toast(`${r.anzahl} ${r.anzahl === 1 ? "Eintrag" : "Einträge"} angelegt`); } catch (x) { $("impErr").textContent = x.message; }
 };
-if (window.API) { $("demo").hidden = false; $("csv").hidden = $("logout").hidden = $("zurEinladung").hidden = true; }
 laden();
 }

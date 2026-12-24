@@ -5,6 +5,11 @@ return [
     // ein eigenes Passwort. Passwort vergessen? Hier ein neues Startpasswort eintragen.
     'startpasswort' => '',
 
+    // Gemeinsamer Schlüssel mit Vercel (BACKEND_SCHLUESSEL), mindestens 24 zufällige Zeichen.
+    // Ist er gesetzt, nimmt der Server nur noch Anfragen von eurer Vercel-Seite an.
+    // Leer lassen, wenn Einladung und api.php zusammen auf demselben Webspace liegen.
+    'schluessel' => '',
+
     // true: Auch Gäste ohne persönlichen Link dürfen antworten (erscheinen als "Allgemeiner Link").
     'offen' => true,
 

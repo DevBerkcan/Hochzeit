@@ -84,8 +84,8 @@ header .field{position:absolute;left:0;bottom:0;height:max(150px,14.2vw);pointer
 #blatt div>*{height:44px;display:grid;place-items:center}#blatt b{font-size:14px;color:var(--rot)}
 #blatt strong{position:relative;color:#fff;font-size:18px}#blatt svg{position:absolute;width:58px;left:50%;top:50%;translate:-50% -50%;animation:puls 2.4s ease-in-out infinite}#blatt strong span{position:relative}
 @keyframes puls{50%{transform:scale(1.1)}}
-.story,.bilder{background:#fbe3e5}.story ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px}.story b{font:36px var(--titel);color:var(--rot)}.story h3{font:400 24px var(--titel);margin:4px 0}
-.bilder{padding:80px 0;text-align:center}.rolle{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px max(20px,5vw)}.rolle img{height:min(60svh,460px);scroll-snap-align:center;border:10px solid #fff;flex:none;max-width:86vw;object-fit:cover}
+.story,.bilder{background:#fbe3e5}.story ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:32px}.story .wrap{padding-bottom:clamp(48px,6vw,80px)}.story b{font:36px var(--titel);color:var(--rot)}.story h3{font:400 24px var(--titel);margin:4px 0}
+.bilder{padding:0 0 clamp(64px,9vw,110px);text-align:center}.rolle{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px max(20px,5vw)}.rolle img{height:min(60svh,430px);aspect-ratio:4/5;scroll-snap-align:center;border:10px solid #fff;flex:none;max-width:86vw;object-fit:cover}
 
 .paper{background:var(--papier)}
 .count{text-align:center;background:linear-gradient(#f5bcc6,#fbdfe0);padding:36px 24px;border-radius:200px 200px 12px 12px;padding-top:72px}
@@ -145,3 +145,4 @@ footer p{font:24px var(--titel)}footer b{display:block;font:400 clamp(46px,8vw,9
 @media(prefers-reduced-motion:reduce){.regen{display:none}*,#cover,#open *{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 @media(max-aspect-ratio:3/4){.bogen{margin-bottom:max(56px,9svh)}#bogen{filter:none}.bogen::after{content:"";position:absolute;top:99.5%;left:6.67%;right:6.67%;height:12svh;background:var(--papier)}}
 @media(max-width:640px){#musik{width:48px;height:48px;padding:0;justify-content:center}#mText{position:absolute;clip-path:inset(50%);white-space:nowrap}}
+.rolle::before,.rolle::after{content:"";margin:auto}.rolle img{box-shadow:0 10px 24px -8px #5b103066}.rolle img:nth-child(odd){rotate:-1.5deg}.rolle img:nth-child(even){rotate:1.5deg}.rolle{padding-block:16px 28px}

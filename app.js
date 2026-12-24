@@ -207,20 +207,21 @@ form.onsubmit = async e => {
   const a = { antwort: ja ? "Zusage" : "Absage", name: v("name"), ...(ja && { personen: +$("personen").value, menue: waehlt(), essen: v("essen"), song: v("song") }), nachricht: v("gruss") };
   const L = { antwort: "Antwort", name: "Name", personen: "Personen", menue: "Menüs", essen: "Allergien und Wünsche", song: "Lied", nachricht: "Nachricht" };
   const text = Object.entries(a).map(([k, x]) => [k, Array.isArray(x) ? x.filter(Boolean).join(", ") : x]).filter(([, x]) => x).map(([k, x]) => `${L[k]}: ${x}`).join("\n");
+  const vorschau = () => fertig("Vorschau eurer Antwort", "Diese Einladung ist noch nicht mit einem Empfänger verbunden. Es wurde nichts gesendet.", `<pre>${esc(text)}</pre>`);
   if (R.endpoint) {
     $("senden").disabled = true; $("senden").textContent = "Wird gesendet";
     try {
       const r = await fetch(R.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, token }) });
-      if (!r.ok) throw (await r.json().catch(() => ({}))).fehler;
+      if (!r.ok) { const f = await r.json().catch(() => ({})); if (f.demo) { vorschau(); throw "demo"; } throw f.fehler; }
       try { sessionStorage.removeItem(KEY); localStorage[KEY] = token = (await r.json()).token; } catch {}
       fertig(ja ? "Wir freuen uns auf euch" : "Schade, ihr werdet uns fehlen", "Eure Antwort ist angekommen.");
       if (ja) { const r = Object.assign(document.createElement("div"), { className: "regen fest" }); regen(r, 34); document.body.append(r); setTimeout(() => r.remove(), 9000); }
-    } catch (x) { fertig("Das hat nicht geklappt", typeof x === "string" ? x : "Eure Antwort wurde nicht gesendet. Prüft bitte eure Verbindung und versucht es noch einmal."); }
+    } catch (x) { if (x !== "demo") fertig("Das hat nicht geklappt", typeof x === "string" ? x : "Eure Antwort wurde nicht gesendet. Prüft bitte eure Verbindung und versucht es noch einmal."); }
     $("senden").disabled = false; $("senden").textContent = "Antwort senden";
   } else if (R.whatsapp || R.email) {
     const url = R.whatsapp ? `https://wa.me/${R.whatsapp}?text=${encodeURIComponent(text)}` : `mailto:${R.email}?subject=${encodeURIComponent(titel)}&body=${encodeURIComponent(text)}`;
     fertig("Fast geschafft", `Schickt uns die Antwort noch per ${R.whatsapp ? "WhatsApp" : "E-Mail"} ab.`, `<pre>${esc(text)}</pre><p class="links" style="margin-bottom:12px"><a class="btn" target="_blank" rel="noopener" href="${esc(url)}">${R.whatsapp ? "WhatsApp öffnen" : "E-Mail öffnen"}</a></p>`);
-  } else fertig("Vorschau eurer Antwort", "Diese Einladung ist noch nicht mit einem Empfänger verbunden. Es wurde nichts gesendet.", `<pre>${esc(text)}</pre>`);
+  } else vorschau();
 };
 
 /* Musik: startet mit dem Öffnen, blendet weich ein und pausiert im Hintergrund */

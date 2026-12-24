@@ -28,10 +28,20 @@ window.EINLADUNG = {
   ],
 
   // Eure Geschichte, z. B. ["2021", "Kennengelernt", "Auf einer Feier in Köln."]. Leer = Bereich ausgeblendet
-  geschichte: [],
+  geschichte: [
+    ["2021", "Der erste Kaffee", "Eigentlich nur eine halbe Stunde. Am Ende hat uns das Café hinausgekehrt."],
+    ["2022", "Der erste Urlaub", "Eine Woche am Meer, zwei Sonnenbrände und die Erkenntnis, dass wir überall zu Hause sind."],
+    ["2024", "Die erste Wohnung", "Vierter Stock ohne Aufzug. Wer beim Umzug geholfen hat, weiß Bescheid."],
+    ["2026", "Die Frage", "Ein Berg, ein Ring, zitternde Hände und ein sehr schnelles Ja."],
+  ],
 
   // Eure Bilder, z. B. ["fotos/wir.jpg", "Beschreibung des Bildes"]. Leer = Bereich ausgeblendet
-  fotos: [],
+  fotos: [
+    ["fotos/kaffee.svg", "Zwei Kaffeetassen, aus denen ein Herz aufsteigt"],
+    ["fotos/meer.svg", "Sonnenuntergang am Meer mit zwei Liegestühlen"],
+    ["fotos/berge.svg", "Heißluftballon über den Bergen"],
+    ["fotos/ring.svg", "Ringschatulle unter einer Lichterkette"],
+  ],
 
   infos: [
     ["Dresscode", "Festlich und sommerlich. Weiß überlassen wir der Braut.", ["#5b1030", "#d9304c", "#f29aa9", "#f7c948", "#47704a"]],
