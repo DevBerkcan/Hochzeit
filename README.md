@@ -33,7 +33,9 @@ Den Inhalt von `server/` auf einen Webspace mit PHP 8.1+, `pdo_sqlite` und SSL l
 
 Der Preis lässt sich pro Paar festlegen, beim Anlegen oder später über „Preis“. Leer gilt der Standardpreis. Bei einem anderen Preis erscheint der allgemeine Zahlungslink nicht, dafür kann das Paar einen eigenen bekommen.
 
-Passwort vergessen: neuen Zugangslink erstellen. Fotos liegen verkleinert in der Datenbank, rund 0,2 bis 0,5 MB pro Bild.
+Betreiber-Passwort vergessen: `BETREIBER_PASSWORT` in Vercel auf einen neuen Wert ändern und neu deployen, dann gilt auch die Wartezeit nach Fehlversuchen nicht mehr.
+
+Passwort eines Paares vergessen: neuen Zugangslink erstellen. Fotos liegen verkleinert in der Datenbank, rund 0,2 bis 0,5 MB pro Bild.
 Der Webspace mit PHP kann nur eine einzelne Einladung ohne Studio.
 
 **Technik:** `api/seite.mjs` liefert die Seiten aus, `api/gaeste.mjs` alle Daten. `lib/basis.mjs` Datenbank, Mandanten und Sitzungen, `lib/gaesteliste.mjs` Gäste, `lib/studio.mjs` Studio und Betreiber, `lib/konfig.mjs` Prüfung der Inhalte, `lib/farben.mjs` Farbwelten. Jede Abfrage auf Gäste und Bilder ist an die Nummer des Kunden gebunden. Nach einer neuen Farbwelt fehlt noch ihr Bild in `vorschaubilder/`.
