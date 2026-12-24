@@ -230,10 +230,10 @@ const menueFelder = (alt = [...document.querySelectorAll("#eMenue select")].map(
   }).join("");
 };
 const oeffne = g => {
-  offenId = g ? +g.id : 0; g ??= { name: "", max: 2, telefon: "", email: "", kanal: "", notiz: "", status: "offen", personen: 0, menue: [], essen: "", song: "", nachricht: "" };
+  offenId = g ? +g.id : 0; g ??= { name: "", max: 5, telefon: "", email: "", kanal: "", notiz: "", status: "offen", personen: 0, menue: [], essen: "", song: "", nachricht: "" };
   $("dlgT").textContent = offenId ? "Gast bearbeiten" : "Gast anlegen";
   for (const [i, k] of [["eName", "name"], ["eMax", "max"], ["eTel", "telefon"], ["eMail", "email"], ["eKanal", "kanal"], ["eNotiz", "notiz"], ["eStatus", "status"], ["eEssen", "essen"], ["eSong", "song"], ["eGruss", "nachricht"]]) $(i).value = g[k];
-  $("ePers").value = +g.personen || g.max; $("eZusage").hidden = g.status !== "Zusage"; $("eErr").textContent = "";
+  $("ePers").value = +g.personen || Math.min(2, g.max); $("eZusage").hidden = g.status !== "Zusage"; $("eErr").textContent = "";
   $("eWeg").hidden = !offenId; $("eWeg").textContent = "Löschen"; menueFelder(g.menue || []); $("dlg").showModal();
 };
 $("neu").onclick = () => oeffne();
@@ -259,7 +259,7 @@ $("eWeg").onclick = async () => {
 $("liste").onclick = () => { $("impText").value = ""; $("impErr").textContent = ""; $("imp").showModal(); };
 $("impF").onsubmit = async e => {
   e.preventDefault();
-  const gaeste = $("impText").value.split("\n").map(z => z.split(/[;\t]/).map(s => s.trim())).filter(z => z[0]).map(z => { const email = z.find(x => x.includes("@")) || "", [name, max, telefon] = z.filter(x => x !== email || !x); return { name, max: parseInt(max) || 2, telefon: telefon || "", email }; }).filter(x => x.name);
+  const gaeste = $("impText").value.split("\n").map(z => z.split(/[;\t]/).map(s => s.trim())).filter(z => z[0]).map(z => { const email = z.find(x => x.includes("@")) || "", [name, max, telefon] = z.filter(x => x !== email || !x); return { name, max: parseInt(max) || 5, telefon: telefon || "", email }; }).filter(x => x.name);
   if (!gaeste.length) { $("impErr").textContent = "Bitte fügt mindestens einen Namen ein."; return; }
   if (gaeste.length > 500) { $("impErr").textContent = "Bitte höchstens 500 Einträge auf einmal einfügen."; return; }
   try { const r = await api("import", { gaeste }); $("imp").close(); await laden(); toast(`${r.anzahl} ${r.anzahl === 1 ? "Eintrag" : "Einträge"} angelegt`); } catch (x) { $("impErr").textContent = x.message; }

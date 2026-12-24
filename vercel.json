@@ -24,6 +24,10 @@
       "destination": "/api/seite?t=config"
     },
     {
+      "source": "/termin.ics",
+      "destination": "/api/seite?t=termin"
+    },
+    {
       "source": "/api.php",
       "destination": "/api/gaeste"
     },
@@ -38,6 +42,10 @@
     {
       "source": "/e/:k/config.js",
       "destination": "/api/seite?k=:k&t=config"
+    },
+    {
+      "source": "/e/:k/termin.ics",
+      "destination": "/api/seite?k=:k&t=termin"
     },
     {
       "source": "/e/:k/api.php",

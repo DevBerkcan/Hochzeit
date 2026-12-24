@@ -26,14 +26,23 @@ const html = (C, anfrage, slug, vorschau) => {
   return s;
 };
 
+/* Termin als iCalendar. Feste UID: Lädt ein Gast ihn nach einer Verschiebung neu, ersetzt er den alten. */
+const termin = (C, anfrage, slug) => {
+  const utc = d => new Date(d).toISOString().replace(/[-:]|\.\d+/g, ""), t = s => String(s).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n"), ende = C.ende || +new Date(C.beginn) + 12 * 36e5, ort = host(anfrage);
+  const falte = z => { let aus = "", n = 0; for (const c of z) { const b = Buffer.byteLength(c); if (n + b > 74) { aus += "\r\n "; n = 1; } aus += c; n += b; } return aus; };
+  const text = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Einladung//DE", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT", `UID:hochzeit-${slug || "start"}@${ort.replace(/^.*\/\//, "") || "einladung"}`, `DTSTAMP:${utc(Date.now())}`, `SEQUENCE:${Math.floor(Date.now() / 1000)}`,
+    `DTSTART:${utc(C.beginn)}`, `DTEND:${utc(ende)}`, `SUMMARY:${t(`Hochzeit ${C.person1.vorname} & ${C.person2.vorname}`)}`, `LOCATION:${t(`${C.ort.name}, ${C.ort.adresse}`)}`, ...(ort ? [`URL:${ort}${slug ? `/e/${slug}` : ""}/`] : []), "END:VEVENT", "END:VCALENDAR", ""].map(falte).join("\r\n");
+  const r = antworte(text, "text/calendar"); r.headers.set("Content-Disposition", 'inline; filename="hochzeit.ics"'); return r;
+};
+
 export async function GET(anfrage) {
-  const url = new URL(anfrage.url, "http://x"), teil = url.pathname.match(/\/(config\.js|bild\/([0-9a-f]{24})\.jpg)$/), slug = slugAus(url);
-  const config = teil?.[1] === "config.js" || url.searchParams.get("t") === "config", bild = teil?.[2] || url.searchParams.get("bild");
+  const url = new URL(anfrage.url, "http://x"), teil = url.pathname.match(/\/(config\.js|termin\.ics|bild\/([0-9a-f]{24})\.jpg)$/), slug = slugAus(url);
+  const config = teil?.[1] === "config.js" || url.searchParams.get("t") === "config", ics = teil?.[1] === "termin.ics" || url.searchParams.get("t") === "termin", bild = teil?.[2] || url.searchParams.get("bild");
   const vorschau = Number(url.searchParams.get("vorschau")) || 0, js = x => antworte(`window.EINLADUNG=${alsJs(x)};`, "text/javascript");
   const weg = () => config ? js({ knapp: true, person1: { vorname: "Unbekannte" }, person2: { vorname: "Adresse" }, rsvp: { bis: "2030-01-01" } }) : antworte(WEG, "text/html", 404);
   try {
-    if (slug === "beispiel" && !bild) return config ? js(MUSTERPAAR) : antworte(html(fuerSeite(MUSTERPAAR), anfrage, slug, 0), "text/html");
-    if (!hatDatenbank()) return slug || bild ? weg() : config ? js(BASIS) : antworte(html(BASIS, anfrage, "", 0), "text/html");
+    if (slug === "beispiel" && !bild) return config ? js(MUSTERPAAR) : ics ? termin(fuerSeite(MUSTERPAAR), anfrage, slug) : antworte(html(fuerSeite(MUSTERPAAR), anfrage, slug, 0), "text/html");
+    if (!hatDatenbank()) return slug || bild ? weg() : config ? js(BASIS) : ics ? termin(BASIS, anfrage, "") : antworte(html(BASIS, anfrage, "", 0), "text/html");
     await verbinde();
     if (bild) {
       const b = /^[0-9a-f]{24}$/.test(bild) && await eins("SELECT typ,daten FROM bilder WHERE id=$1", [bild]);
@@ -49,7 +58,7 @@ export async function GET(anfrage) {
     const roh = selbst ? entwurfVon(k) : liveVon(k), C = roh === BASIS ? BASIS : fuerSeite(roh);
     if (selbst) { C.rsvp = { ...C.rsvp, endpoint: vorschau ? "" : C.rsvp.endpoint }; if (vorschau === 1) C.musik = ""; }
     if (!k.id) C.adresse = BASIS.adresse;
-    return config ? js(C) : antworte(html(C, anfrage, slug, selbst ? vorschau : 0), "text/html");
+    return config ? js(C) : ics ? termin(C, anfrage, slug) : antworte(html(C, anfrage, slug, selbst ? vorschau : 0), "text/html");
   } catch (e) {
     console.error(e);
     return config ? antworte("", "text/javascript", 503) : antworte(`<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="8"><title>Einen Moment</title><body style="font:18px/1.5 Georgia,serif;text-align:center;padding:20vh 20px;background:#cdd0b1;color:#262b14"><h1>Einen Moment bitte</h1><p>Die Einladung lädt gleich noch einmal.</p>`, "text/html", 503);

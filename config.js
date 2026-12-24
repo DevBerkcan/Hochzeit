@@ -61,7 +61,7 @@ window.EINLADUNG = {
 
   rsvp: {
     bis: "2027-06-30",
-    maxPersonen: 6,
+    maxPersonen: 5,
     // Einer der drei Wege reicht. Der erste ausgefüllte gewinnt.
     endpoint: "api.php",   // Gästeverwaltung. Leer lassen, wenn der Webspace kein PHP kann
     menue: ["Fleisch", "Fisch", "Vegetarisch", "Vegan", "Kindermenü"],   // [] = keine Menüwahl

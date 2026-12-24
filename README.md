@@ -69,3 +69,5 @@ In der Verwaltung hat jeder Gast „Einladen“ mit WhatsApp, SMS, E-Mail, gedru
 - Nach der Antwortfrist und nach der Hochzeit wechseln die Texte von selbst. Den Dank danach könnt ihr in `config.js` unter `danke` schreiben.
 
 Alles auf einem Webspace ohne Vercel geht auch: den Inhalt von `server/` neben `index.html` legen und `schluessel` leer lassen.
+
+**Kalender:** `termin.ics` neben jeder Einladung liefert den Termin im iCal-Format für iPhone, Mac und Outlook. Apple-Geräte sehen diesen Knopf zuerst, alle anderen Google Kalender.

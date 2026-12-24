@@ -79,7 +79,7 @@
       <div class="count">
         <p id="bis">Noch</p>
         <div id="zeit" role="timer"></div>
-        <p class="links"><a class="btn" id="gcal">In Google Kalender eintragen</a><a class="btn line" id="ics" download="hochzeit.ics">Kalenderdatei laden</a></p>
+        <p class="links"><a class="btn" id="gcal">In Google Kalender eintragen</a><a class="btn line" id="ics" download="hochzeit.ics">In Apple oder Outlook eintragen</a></p>
       </div>
     </div>
   </section>
@@ -139,6 +139,7 @@
         <input id="name" name="name" autocomplete="name" required maxlength="120">
         <div id="details">
           <div class="step"><span id="pl">Personen</span><button type="button" id="minus" aria-label="Eine Person weniger">−</button><output id="personen" aria-labelledby="pl">2</output><button type="button" id="plus" aria-label="Eine Person mehr">+</button></div>
+          <p id="plaetze" aria-live="polite" hidden></p>
           <div id="menue"></div>
           <label for="essen">Allergien und Wünsche</label>
           <input id="essen" name="essen" maxlength="300" placeholder="z. B. keine Nüsse">

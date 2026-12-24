@@ -244,3 +244,4 @@ footer .recht{position:absolute;right:14px;top:12px;font-size:14px;color:inherit
 @media(prefers-reduced-motion:reduce){#runter,#runter svg,.huepf{animation:none}}
 .count .line{color:var(--dunkel);border-color:var(--dunkel)}.count .line:hover{color:#fff}
 .vorschau header .bogen,.vorschau header .bogen *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}
+.step button:disabled{opacity:.35;cursor:not-allowed}#plaetze{font-size:15px;margin-top:8px}

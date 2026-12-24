@@ -201,7 +201,11 @@ $("maps").href = "https://www.google.com/maps/search/?" + new URLSearchParams({ 
 all("#gcal,#maps").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
 const ics = s => s.replace(/[\\;,]/g, "\\$&");
 $("ics").href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Einladung//DE", "BEGIN:VEVENT", `UID:${utc(start)}-hochzeit`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(start)}`, `DTEND:${utc(ende)}`, `SUMMARY:${ics(titel)}`, `LOCATION:${ics(wo)}`, "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], { type: "text/calendar" }));
+/* Auf Vercel kommt der Termin von einer echten Adresse: Das iPhone öffnet sie direkt im Kalender. Sonst bleibt es bei der Datei oben. */
+if (window.VORSCHAU === 0) { $("ics").href = "termin.ics"; $("ics").removeAttribute("download"); }
 $("ics").hidden = self !== top; // eingebettete Vorschauen sperren Downloads
+const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+if (apple && !$("ics").hidden) { $("ics").textContent = "In Apple Kalender eintragen"; $("ics").className = "btn"; $("gcal").className = "btn line"; $("gcal").before($("ics"), " "); }
 
 /* Antwort */
 // Schlüssel enthält den Pfad, damit mehrere Einladungen auf einer Domain getrennt bleiben
@@ -213,7 +217,7 @@ const form = $("form"), felder = ["name", "essen", "song", "gruss"];
 const waehlt = () => [...all("#menue select")].map(s => s.value);
 const menue = (n, alt = waehlt()) => $("menue").innerHTML = !C.rsvp.menue?.length ? "" : Array.from({ length: n }, (_, i) =>
   `<label for="m${i}">Person ${i + 1}<select id="m${i}"><option value="">Menü wählen</option>${C.rsvp.menue.map(m => `<option${m === alt[i] ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></label>`).join("");
-const setP = n => { n = Math.max(1, Math.min(C.rsvp.maxPersonen, n)); $("personen").value = n; $("minus").disabled = n === 1; $("plus").disabled = n === C.rsvp.maxPersonen; menue(n); };
+const setP = n => { n = Math.max(1, Math.min(C.rsvp.maxPersonen, n)); $("personen").value = n; $("minus").disabled = n === 1; $("plus").disabled = n === C.rsvp.maxPersonen; $("plaetze").hidden = n < C.rsvp.maxPersonen; $("plaetze").textContent = `Mehr als ${n} ${n === 1 ? "Person ist" : "Personen sind"} hier nicht vorgesehen. Meldet euch bei uns, wenn ihr mehr seid.`; menue(n); };
 const zeige = () => $("details").hidden = $("nein").checked;
 const merke = () => { zeige(); try { sessionStorage[KEY] = JSON.stringify({ m: waehlt(), nein: $("nein").checked, p: +$("personen").value, f: felder.map(i => $(i).value) }); } catch {} };
 setP(2);
@@ -246,7 +250,7 @@ const fertig = (h, p, extra) => {
   form.hidden = true; $("done").hidden = false; $("done").focus();
   $("zurueck").onclick = () => { form.hidden = false; $("done").hidden = true; $("status").hidden = true; };
 };
-const feiern = () => `<svg class="jubel" viewBox="-120 -240 240 250" aria-hidden="true">${window.MALE.paar}</svg><p class="links"><a class="btn" target="_blank" rel="noopener" href="${esc($("gcal").href)}">Termin in den Kalender</a></p>`;
+const feiern = () => `<svg class="jubel" viewBox="-120 -240 240 250" aria-hidden="true">${window.MALE.paar}</svg><p class="links">${[...all("#gcal,#ics")].filter(a => !a.hidden).map(a => { const k = a.cloneNode(true); k.removeAttribute("id"); return k.outerHTML; }).join(" ")}</p>`;
 form.onsubmit = async e => {
   e.preventDefault();
   const v = i => $(i).value.trim(), ja = $("ja").checked, R = C.rsvp;
