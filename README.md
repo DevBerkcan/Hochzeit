@@ -8,8 +8,10 @@ Solange keine Datenbank verbunden ist, zeigt die Verwaltung erfundene Gäste, un
 ## Einrichten
 1. Auf vercel.com „Add New → Project“ wählen, dieses Repo importieren und auf „Deploy“ klicken. Ab dann geht jeder Push auf `main` automatisch online.
 2. Im Projekt unter „Storage“ eine Datenbank „Neon (Postgres)“ anlegen, als Region Frankfurt wählen und mit dem Projekt verbinden. Vercel setzt `DATABASE_URL` dabei selbst.
-3. Unter „Settings → Environment Variables“ `STARTPASSWORT` anlegen (mindestens 10 Zeichen, nie ins Repo schreiben).
-4. „Deployments → Redeploy“ auslösen, `/verwaltung/` öffnen, mit dem Startpasswort anmelden und ein eigenes Passwort wählen.
+3. Unter „Settings → Environment Variables“ `BETREIBER_PASSWORT` anlegen (mindestens 12 Zeichen, nie ins Repo schreiben). Es gilt für `/verwaltung/`, `/studio/` und `/betreiber/`, einmal anmelden reicht.
+4. „Deployments → Redeploy“ auslösen und anmelden.
+
+Wer nur die eigene Einladung ohne Verkauf betreibt, kann stattdessen `STARTPASSWORT` (mindestens 10 Zeichen) setzen und beim ersten Anmelden ein eigenes Passwort wählen.
 
 Freiwillige Variablen:
 - `NUR_PERSOENLICH=1`: Antworten nur über persönliche Links.
@@ -27,7 +29,7 @@ Den Inhalt von `server/` auf einen Webspace mit PHP 8.1+, `pdo_sqlite` und SSL l
 | `/e/<paar>/` | Einladung eines Kunden, `/studio/` zum Gestalten, `/verwaltung/` für Gäste |
 | `/`, `/studio/`, `/verwaltung/` | Eure eigene Einladung |
 
-1. In Vercel `BETREIBER_PASSWORT` anlegen (mindestens 12 Zeichen, anders als alle übrigen) und neu deployen.
+1. In Vercel `BETREIBER_PASSWORT` anlegen (mindestens 12 Zeichen) und neu deployen.
 2. `/betreiber/` öffnen, „Paar anlegen“, Zugangslink schicken. Er gilt 30 Tage und einmal.
 3. Das Paar gestaltet im Studio. Alles wird als Entwurf gespeichert. Online geht es erst nach „erhalten“ im Betreiber-Bereich und „Veröffentlichen“ im Studio.
 
@@ -62,7 +64,7 @@ In der Verwaltung hat jeder Gast „Einladen“ mit WhatsApp, SMS, E-Mail, gedru
 
 ## Betrieb
 - Persönlicher Link: `?e=…`, wird in der Verwaltung erzeugt. Der allgemeine Link ohne `e` funktioniert, solange `NUR_PERSOENLICH` nicht gesetzt ist.
-- Passwort vergessen: `STARTPASSWORT` in Vercel auf einen neuen Wert ändern und neu deployen.
+- Passwort vergessen: `BETREIBER_PASSWORT` (ohne Verkauf `STARTPASSWORT`) in Vercel auf einen neuen Wert ändern und neu deployen.
 - Sicherung: in der Verwaltung „Als Excel-Liste laden“.
 - Nach der Hochzeit die Datenbank in Vercel löschen, dann sind alle Gästedaten weg.
 - Vor dem Start in `config.js` unter `kontakt` eure Angaben eintragen. Sie erscheinen unter `/rechtliches/`. Der Text dort ist eine Vorlage und keine Rechtsberatung.
