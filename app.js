@@ -5,19 +5,30 @@ const TZ = { timeZone: "Europe/Berlin" };
 const start = new Date(C.beginn), ende = new Date(C.ende);
 const p1 = C.person1, p2 = C.person2;
 
+/* Bilder zum Ablauf */
+const glas = (x, w) => `<g transform="translate(${x} 50) rotate(${w})"><path fill="#fffafa" d="M-10-34H10L8-4Q6 8 0 8T-8-4Z"/><path fill="#f3bf3c" d="M-9.3-22H9.300L8-4Q6 8 0 8T-8-4Z"/><path stroke="#fffafa" stroke-width="3" stroke-linecap="round" fill="none" d="M0 8V34M-10 35H10"/><circle cx="-2" cy="-12" r="1.6" fill="#fff"/><circle cx="3" cy="-6" r="1.6" fill="#fff"/></g>`;
+const BILD = {
+  glaeser: glas(35, 13) + glas(65, -13) + `<path stroke="#f3bf3c" stroke-width="3" stroke-linecap="round" d="M50 4V11M39 7L42 13M61 7L58 13"/>`,
+  ringe: `<circle cx="37" cy="60" r="22" fill="none" stroke="#f3bf3c" stroke-width="7"/><circle cx="63" cy="60" r="22" fill="none" stroke="#fbd974" stroke-width="7"/><path fill="none" stroke="#f3bf3c" stroke-width="7" d="M53 45A22 22 0 0 1 58 67"/><path fill="#fffafa" d="M53 20H73L79 28 63 41 47 28Z"/><path fill="#f9b3be" d="M53 20H63L57 28H47ZM63 41 57 28H69Z"/>`,
+  torte: `<path fill="#fffafa" d="M36 24H64V42H36ZM27 44H73V63H27ZM18 65H82V86H18Z"/><path fill="#f9b3be" d="M64 24V42H56V24ZM73 44V63H62V44ZM82 65V86H68V65Z"/><path fill="none" stroke="#e4485c" stroke-width="3" d="M27 49Q33 56 39 49T50 49 62 49 73 49M18 70Q26 78 34 70T50 70 66 70 82 70"/><path fill="#e4485c" d="M50 21C38 14 42 5 50 10 58 5 62 14 50 21Z"/><path stroke="#f3bf3c" stroke-width="4" stroke-linecap="round" d="M12 89H88"/>`,
+  teller: `<circle cx="50" cy="52" r="27" fill="#fffafa"/><circle cx="50" cy="52" r="18" fill="none" stroke="#f9b3be" stroke-width="2.5"/><path fill="#e4485c" d="M50 62C36 53 41 42 50 48 59 42 64 53 50 62Z"/><path stroke="#f3bf3c" stroke-width="4" stroke-linecap="round" fill="none" d="M12 26V38Q12 45 15 45T18 38V26M15 26V80M88 80V26Q80 34 82 54H88"/>`,
+  tanz: `<path stroke="#fffafa" stroke-width="2.5" d="M50 4V22"/><circle cx="50" cy="50" r="28" fill="#f9b3be"/><path fill="#ee8c9d" d="M50 22A28 28 0 0 1 50 78 40 40 0 0 0 50 22Z"/><path fill="none" stroke="#fffafa" stroke-width="2" d="M24 40H76M22 51H78M26 63H74M50 22V78M50 22Q26 50 50 78M50 22Q74 50 50 78"/><path stroke="#f3bf3c" stroke-width="3" stroke-linecap="round" d="M10 22 18 28M90 22 82 28M8 74 16 70M92 74 84 70M14 48H6M86 48H94"/>`,
+};
+
 /* Texte einsetzen */
 const T = {
   name1: p1.vorname, name2: p2.vorname,
   voll1: `${p1.vorname} ${p1.nachname}`, voll2: `${p2.vorname} ${p2.nachname}`,
   initialen: `${p1.vorname[0]} & ${p2.vorname[0]}`,
   datum: start.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric", ...TZ }),
+  kurzdatum: start.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", ...TZ }),
   ortname: C.ort.name, adresse: C.ort.adresse, orthinweis: C.ort.hinweis, text: C.text,
   frist: new Date(C.rsvp.bis + "T12:00:00Z").toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", ...TZ }),
 };
 all("[data-t]").forEach(e => e.textContent = T[e.dataset.t]);
 document.title = `Hochzeit ${p1.vorname} und ${p2.vorname}`;
 $("beispiel").hidden = !C.beispiel;
-$("ablauf").innerHTML = C.ablauf.map(([z, t, d]) => `<li><time>${esc(z)}</time><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("");
+$("ablauf").innerHTML = C.ablauf.map(([z, t, d, b]) => `<li><svg viewBox="0 0 100 100" aria-hidden="true">${BILD[b] || BILD.ringe}</svg><time>${esc(z)}</time><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("");
 $("infos").innerHTML = C.infos.map(([t, d, f]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}${f ? `<div class="farben">${f.map(c => `<i style="background:${esc(c)}"></i>`).join("")}</div>` : ""}</dd></div>`).join("");
 
 /* Persönliche Anrede: einladung.de/?gast=Familie+Müller */
@@ -31,22 +42,76 @@ const kopf = ([a, b, c]) => `<path fill="${a}" d="M0 0C-34-20-36-74-13-108 8-84 
 <path fill="${b}" d="M0 0C-50-4-54-60-37-100-13-80 2-44 0 0Z"/><path fill="${a}" d="M0 0C50-4 54-60 37-100 13-80-2-44 0 0Z"/>
 <path fill="${c}" d="M0 2C-33-8-33-58-2-94-6-60-6-28 0 2Z"/><path fill="${b}" d="M0 2C33-8 31-58-2-94-6-60-6-28 0 2Z"/>`;
 const blatt = (h, s, a, b) => `<path fill="${a}" d="M0 0C${-34 * s}${-h * .3} ${-52 * s}${-h * .7} ${-40 * s}${-h}C${-8 * s}${-h * .75} ${14 * s}${-h * .3} 0 0Z"/><path fill="${b}" d="M0 0C${-16 * s}${-h * .35} ${-34 * s}${-h * .7} ${-40 * s}${-h}C${-8 * s}${-h * .75} ${14 * s}${-h * .3} 0 0Z"/>`.replace(/(\d)-/g, "$1 -");
-const feld = () => {
+const feld = W => {
   let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-  const reihe = (n, y, k, hell, stiel, bl, sway) => Array.from({ length: n }, (_, i) => {
-    const x = (i + .5 + (r() - .5) * .55) * 2000 / n, h = 205 + r() * 120, d = (r() - .5) * 36, f = FARBEN[Math.floor(r() * 5)];
-    return `<g transform="translate(${x.toFixed()} ${y}) scale(${k})" opacity="${hell}"><g ${sway ? `class="sway" style="animation-delay:-${(r() * 6).toFixed(1)}s"` : ""}>
+  const reihe = (n, y, k, hell, stiel, bl) => Array.from({ length: n }, (_, i) => {
+    const x = (i + .5 + (r() - .5) * .55) * W / n, h = 205 + r() * 120, d = (r() - .5) * 36, f = FARBEN[Math.floor(r() * 5)];
+    return `<g transform="translate(${x.toFixed()} ${y}) scale(${k})" opacity="${hell}"><g>
 <path fill="none" stroke="${stiel}" stroke-width="8" d="M0 0Q0 ${-h * .6} ${d} ${-h}"/>${blatt(h * .72, 1, ...bl)}${blatt(h * .58, -1, ...bl)}
 <g transform="translate(${d} ${-h + 3}) rotate(${d * .5})">${kopf(f)}</g></g></g>`;
   }).join("");
-  return `<path fill="#e6b9ae" d="M0 330Q500 250 1060 310T2000 280V480H0Z"/>` +
-    reihe(43, 420, .5, .62, "#8dab84", ["#8dab84", "#a3bd98"]) +
-    `<path fill="#7f9f74" d="M0 400Q660 370 1330 400T2000 390V480H0Z"/>` +
-    reihe(28, 470, .82, 1, "#5d8759", ["#4f7a4f", "#6d9866"]) +
-    `<path fill="#47704a" d="M0 455Q500 435 1160 455T2000 445V485H0Z"/>` +
-    reihe(17, 510, 1.12, 1, "#3f6a45", ["#2f5638", "#47754c"], true);
+  return `<path fill="#e6b9ae" d="M0 330Q${W*.25} 250 ${W*.53} 310T${W} 280V480H0Z"/>` +
+    reihe(Math.round(W / 46), 420, .5, .62, "#8dab84", ["#8dab84", "#a3bd98"]) +
+    `<path fill="#7f9f74" d="M0 400Q${W*.33} 370 ${W*.66} 400T${W} 390V480H0Z"/>` +
+    reihe(Math.round(W / 71), 470, .82, 1, "#5d8759", ["#4f7a4f", "#6d9866"]) +
+    `<path fill="#47704a" d="M0 455Q${W*.25} 435 ${W*.58} 455T${W} 445V485H0Z"/>` +
+    reihe(Math.round(W / 118), 510, 1.12, 1, "#3f6a45", ["#2f5638", "#47754c"]);
 };
-all(".field").forEach(f => f.innerHTML = feld());
+all(".field").forEach(f => f.innerHTML = feld(+f.dataset.w));
+
+/* Rosen, Eukalyptus, Schleierkraut */
+const ROSA = ["#e9899b", "#f3a5b3", "#f9c3cb", "#d9657b"], ROT = ["#a3152f", "#c4213c", "#dd4259", "#7d0f24"], CREME = ["#f1d3c6", "#f9e5da", "#fff6ef", "#dfae9c"], WEIN = ["#6b1238", "#862148", "#a33a65", "#4b0c27"];
+const rose = (x, y, k, [a, b, c, d], w = 0) => {
+  const ring = (n, r, l, q, f, v) => Array.from({ length: n }, (_, i) => `<ellipse cx="${r}" rx="${l}" ry="${q}" fill="${i % 2 ? f[0] : f[1]}" transform="rotate(${i * 360 / n + v})"/>`).join("");
+  return `<g transform="translate(${x} ${y}) scale(${k}) rotate(${w})" stroke="${d}" stroke-opacity=".32" stroke-width="1.2">${ring(8, 24, 16, 18, [a, b], 0)}${ring(7, 16, 13, 14, [b, c], 20)}${ring(5, 8.5, 9.5, 10, [c, b], 8)}<circle r="8" fill="${a}"/><path fill="none" stroke-opacity=".8" stroke-width="1.8" stroke-linecap="round" d="M-4 1A4.5 4.5 0 1 1 3 4M1-1A2 2 0 0 1 0 2"/></g>`;
+};
+const zweig = (x, y, w, k = 1, n = 7, f = ["#6f9279", "#93b096"]) => `<g transform="translate(${x} ${y}) rotate(${w}) scale(${k})"><path fill="none" stroke="#5c7d63" stroke-width="2.5" d="M0 0Q${n * 9}-10 ${n * 18} 0"/>${Array.from({ length: n }, (_, i) => {
+  const px = 14 + i * 17, py = -4.5 * Math.sin(px / (n * 18) * Math.PI), g = 1 - i / n * .55;
+  return `<g transform="translate(${px} ${py}) scale(${g})"><ellipse cx="7" cy="-13" rx="9" ry="13" fill="${f[0]}" transform="rotate(24)"/><ellipse cx="7" cy="13" rx="9" ry="13" fill="${f[1]}" transform="rotate(-24)"/></g>`;
+}).join("")}<ellipse cx="${n * 18 + 5}" rx="8" ry="4" fill="${f[1]}"/></g>`;
+const schleier = (x, y, w, k = 1) => `<g transform="translate(${x} ${y}) rotate(${w}) scale(${k})"><path fill="none" stroke="#7b9a80" stroke-width="1.5" d="M0 0 70 0M22 0 50-22M22 0 48 20M42 0 72-14M42 0 70 15"/>${[[72, 0], [52, -23], [50, 21], [74, -15], [72, 16], [60, -9], [38, -14], [36, 12]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#fffafa" stroke="#f3c5cc"/>`).join("")}</g>`;
+
+/* Blumenbogen um die Namen */
+const auf = (g, r = 262) => [300 + r * Math.cos(g * Math.PI / 180), 300 + r * Math.sin(g * Math.PI / 180)].map(Math.round);
+$("bogen").innerHTML = `<path fill="#e7a9b3" opacity=".45" d="M52 920V312A256 256 0 0 1 564 312V920Z"/><path fill="#fffafa" d="M40 920V300A260 260 0 0 1 560 300V920Z"/>
+<path fill="none" stroke="#c99a4e" stroke-width="2.5" d="M56 920V300A244 244 0 0 1 544 300V920"/><path fill="none" stroke="#c99a4e" d="M64 920V300A236 236 0 0 1 536 300V920"/>` +
+  [[178, 96, 1.1], [190, 118, .9], [212, 215, .9], [232, 250, .8], [262, 285, .8], [292, 22, 1.1], [300, 40, 1], [285, 330, .8]].map(([g, w, k]) => zweig(...auf(g), w, k)).join("") +
+  [[196, 150, 1], [222, 235, 1], [248, 262, 1], [274, 290, 1], [298, 5, .9]].map(([g, w, k]) => schleier(...auf(g), w, k)).join("") +
+  [[183, .62, CREME], [194, .85, ROSA], [209, 1.15, ROT], [227, 1.35, CREME], [244, 1.05, WEIN], [259, 1.45, ROSA], [276, 1.1, ROT], [290, .85, CREME], [301, .6, ROSA]].map(([g, k, f], i) => rose(...auf(g, 262 + (i % 2 ? 8 : -4)), k, f, i * 25)).join("") +
+  zweig(556, 590, -96, .9) + zweig(556, 660, 84, 1) + zweig(566, 640, -30, .55, 4) + schleier(552, 590, -120, .9) + schleier(556, 690, 110, .9) +
+  rose(560, 575, .7, CREME) + rose(552, 632, 1.15, ROT, 20) + rose(568, 694, .85, ROSA, 40);
+
+const ecke = zweig(150, 60, 12, 1.4, 8) + zweig(60, 150, 78, 1.4, 8) + zweig(120, 120, 45, 1.3, 7) + zweig(170, 30, -4, 1.1) + schleier(150, 110, 25, 1.4) + schleier(90, 160, 65, 1.4) +
+  rose(40, 40, 2.2, ROT) + rose(125, 55, 1.6, CREME, 30) + rose(52, 135, 1.7, ROSA, 10) + rose(118, 128, 1.2, WEIN) + rose(190, 28, 1, ROSA) + rose(24, 208, 1.1, CREME, 50);
+all(".ecke").forEach(e => e.innerHTML = ecke);
+all(".zier").forEach(e => e.innerHTML = zweig(18, 0, 0, 1, 7) + `<g transform="scale(-1 1)">${zweig(18, 0, 0, 1, 7)}</g>` + rose(-36, 6, .6, CREME) + rose(36, 6, .6, CREME) + rose(0, 0, .95, ROT));
+document.querySelector(".gruen").innerHTML = zweig(20, 4, -8, 1.1, 7) + zweig(20, 10, 14, .8, 6) + `<g transform="scale(-1 1)">${zweig(20, 4, -8, 1.1, 7) + zweig(20, 10, 14, .8, 6)}</g>` + schleier(40, 0, 2, 1) + schleier(-40, 0, 178, 1) + rose(-68, 4, .75, CREME) + rose(68, 4, .75, CREME);
+
+/* Brautstrauß und Briefmarke */
+$("strauss").innerHTML = `<g fill="none" stroke-width="7" stroke-linecap="round">${[-70, -46, -24, 0, 22, 46, 72].map((d, i) => `<path stroke="${i % 2 ? "#5d8759" : "#47704a"}" d="M${220 - d * 1.5} 260Q${220 - d * .2} 390 ${220 + d} 540"/>`).join("")}</g>` +
+  [[80, 170, 200], [100, 90, 225], [170, 50, 255], [270, 50, 285], [345, 95, 318], [365, 180, 345], [90, 255, 165], [350, 260, 15]].map(([x, y, w]) => zweig(x, y, w, 1.05, 6)).join("") +
+  [[120, 60, 240], [220, 40, 270], [325, 65, 300], [70, 215, 180], [375, 225, 0]].map(([x, y, w]) => schleier(x, y, w, 1.1)).join("") +
+  [[95, 150, 1.2, CREME], [150, 90, 1.3, ROSA], [228, 70, 1.35, ROT], [305, 95, 1.25, CREME], [350, 165, 1.2, ROSA], [110, 230, 1.25, ROT], [335, 245, 1.25, WEIN], [165, 165, 1.55, WEIN], [262, 155, 1.6, ROSA], [205, 235, 1.65, CREME], [280, 260, 1.3, ROT], [160, 290, 1.1, ROSA], [230, 305, 1.1, WEIN]].map((r, i) => rose(...r, i * 17)).join("") +
+  `<path fill="#fffafa" d="M196 385Q220 376 246 385L250 425Q222 436 192 425Z"/><path fill="#f3d3d3" d="M196 398Q220 389 247 398V404Q220 396 195 404ZM194 414Q220 405 249 414V420Q220 411 193 420Z"/><path fill="#fffafa" d="M220 404C170 366 140 384 150 408 158 428 196 420 220 404ZM222 404C272 366 302 384 292 408 284 428 246 420 222 404Z"/><path fill="#f3d3d3" d="M216 408 178 520 194 512 204 524 226 410ZM226 408 262 516 248 510 238 522 218 410Z"/><ellipse cx="221" cy="405" rx="13" ry="11" fill="#fffafa" stroke="#e9b9bf"/>`;
+document.querySelector(".marke").innerHTML = `<path fill="#fffafa" stroke="#e2a3ae" stroke-width="7" stroke-dasharray="0 9.2" stroke-linecap="round" d="M4 4H80V96H4Z"/><path fill="#f8cdd3" d="M10 10H74V90H10Z"/><g transform="translate(42 66) scale(.5)">${kopf(FARBEN[0])}</g><path stroke="#47704a" stroke-width="3" d="M42 66V84"/>`;
+
+/* Blütenregen */
+const regen = (e, n) => e.innerHTML = Array.from({ length: n }, (_, i) => {
+  const z = (i * 61) % 100, d = 9 + (i * 37) % 8;
+  return `<i style="left:${z}%;--s:${.6 + (i * 29 % 10) / 12};--x:${(i % 2 ? 1 : -1) * (30 + i * 13 % 70)}px;animation-duration:${d}s;animation-delay:-${(i * 53) % 17}s;background:${["#fffafa", "#ee8c9d", "#fde3e6", "#d9657b"][i % 4]}"></i>`;
+}).join("");
+all(".regen").forEach(e => regen(e, 18));
+
+/* Kalenderblatt */
+{
+  const teil = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", ...TZ }).formatToParts(start).map(p => [p.type, +p.value]));
+  const vor = (new Date(Date.UTC(teil.year, teil.month - 1, 1)).getUTCDay() + 6) % 7, tage = new Date(Date.UTC(teil.year, teil.month, 0)).getUTCDate();
+  $("blatt").innerHTML = `<h3>${start.toLocaleDateString("de-DE", { month: "long", year: "numeric", ...TZ })}</h3><div>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(t => `<b>${t}</b>`).join("")}${"<i></i>".repeat(vor)}${Array.from({ length: tage }, (_, i) => i + 1 === teil.day ? `<strong><svg viewBox="0 0 60 56" aria-hidden="true"><path fill="#c9243f" d="M30 54C-14 26 4-8 30 11 56-8 74 26 30 54Z"/></svg><span>${i + 1}</span></strong>` : `<span>${i + 1}</span>`).join("")}</div>`;
+}
+
+/* Geschichte und Fotos erscheinen, sobald sie in config.js stehen */
+if (C.geschichte?.length) { $("geschichte").hidden = false; document.querySelector("#geschichte ol").innerHTML = C.geschichte.map(([j, t, d]) => `<li><b>${esc(j)}</b><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join(""); }
+if (C.fotos?.length) { $("fotos").hidden = false; document.querySelector(".rolle").innerHTML = C.fotos.map(([u, t]) => `<img loading="lazy" src="${esc(u)}" alt="${esc(t || "")}">`).join(""); }
 $("liner").innerHTML = [[130, 62, .5, 0], [215, 112, .55, 3], [280, 180, .62, 0], [345, 112, .55, 2], [430, 62, .5, 4], [280, 82, .5, 2]].map(([x, y, k, f]) => `<g transform="translate(${x} ${y}) scale(${k} ${-k}) translate(0 50)">${kopf(FARBEN[f])}</g>`).join("");
 
 /* Gutshaus mit Lichterkette */
@@ -70,9 +135,9 @@ ${baum(228, .62, "#47704a", "#5d8759")}${baum(985, .6, "#47704a", "#5d8759")}
 const cover = $("cover"), main = $("main");
 document.body.classList.add("zu");
 $("open").onclick = () => {
-  cover.classList.add("auf"); $("open").disabled = true;
+  cover.classList.add("auf"); $("open").disabled = true; spiele();
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  setTimeout(() => { main.inert = false; document.body.classList.remove("zu"); $("musik").hidden = false; }, ruhig ? 50 : 2600);
+  setTimeout(() => { main.inert = false; document.body.classList.remove("zu"); $("musik").hidden = !C.musik; scrollTo(0, 0); }, ruhig ? 50 : 2600);
 };
 
 /* Countdown */
@@ -149,6 +214,7 @@ form.onsubmit = async e => {
       if (!r.ok) throw (await r.json().catch(() => ({}))).fehler;
       try { sessionStorage.removeItem(KEY); localStorage[KEY] = token = (await r.json()).token; } catch {}
       fertig(ja ? "Wir freuen uns auf euch" : "Schade, ihr werdet uns fehlen", "Eure Antwort ist angekommen.");
+      if (ja) { const r = Object.assign(document.createElement("div"), { className: "regen fest" }); regen(r, 34); document.body.append(r); setTimeout(() => r.remove(), 9000); }
     } catch (x) { fertig("Das hat nicht geklappt", typeof x === "string" ? x : "Eure Antwort wurde nicht gesendet. Prüft bitte eure Verbindung und versucht es noch einmal."); }
     $("senden").disabled = false; $("senden").textContent = "Antwort senden";
   } else if (R.whatsapp || R.email) {
@@ -157,20 +223,24 @@ form.onsubmit = async e => {
   } else fertig("Vorschau eurer Antwort", "Diese Einladung ist noch nicht mit einem Empfänger verbunden. Es wurde nichts gesendet.", `<pre>${esc(text)}</pre>`);
 };
 
-/* Musik: eigene Datei oder kleine Spieluhr */
-let ctx, takt, mp3, an = false, n = 0;
-const AKK = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]], MUSTER = [0, 2, 3, 2, 1, 2, 3, 1];
-const ton = () => {
-  const t = ctx.currentTime + .03, spiel = (m, l, d) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = 440 * 2 ** ((m - 69) / 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d); };
-  const a = AKK[(n >> 3) % 4]; spiel(a[MUSTER[n % 8]] + 12, .06, 1.8); if (n % 8 === 0) spiel(a[0] - 12, .07, 3); n++;
+/* Musik: startet mit dem Öffnen, blendet weich ein und pausiert im Hintergrund */
+let lied, an = false, blende;
+const lautstaerke = (ziel, danach) => {
+  clearInterval(blende);
+  blende = setInterval(() => {
+    const v = lied.volume + Math.sign(ziel - lied.volume) * .03;
+    lied.volume = Math.max(0, Math.min(1, Math.abs(ziel - v) < .03 ? ziel : v));
+    if (lied.volume === ziel) { clearInterval(blende); danach?.(); }
+  }, 60);
 };
-$("musik").onclick = async () => {
-  try {
-    if (C.musik) { mp3 ??= Object.assign(new Audio(C.musik), { loop: true, volume: .5 }); an ? mp3.pause() : await mp3.play(); }
-    else if (an) { clearInterval(takt); }
-    else { ctx ??= new AudioContext(); await ctx.resume(); ton(); takt = setInterval(ton, 380); }
-    an = !an;
-  } catch { return; }
-  $("musik").textContent = an ? "Musik aus" : "Musik an"; $("musik").setAttribute("aria-pressed", an);
+const zeigeMusik = () => { $("mText").textContent = an ? "Musik aus" : "Musik an"; $("musik").classList.toggle("spielt", an); };
+const spiele = async () => {
+  if (!C.musik) return;
+  if (!lied) { lied = new Audio(C.musik); lied.loop = true; lied.volume = 0; }
+  try { await lied.play(); an = true; lautstaerke(.6); } catch { an = false; }
+  zeigeMusik();
 };
+$("mitMusik").hidden = !C.musik;
+$("musik").onclick = () => { if (an) { an = false; zeigeMusik(); lautstaerke(0, () => lied.pause()); } else spiele(); };
+document.addEventListener("visibilitychange", () => { if (lied && an) document.hidden ? lied.pause() : lied.play().catch(() => { an = false; zeigeMusik(); }); });
 }

@@ -12,6 +12,10 @@ Voraussetzung: Webspace mit HTTPS, PHP 8.1 oder neuer und `pdo_sqlite`. Eine Dat
 5. Alles hochladen. Der Ordner `daten/` muss für PHP beschreibbar sein.
 6. `/verwaltung/` öffnen, mit dem Startpasswort anmelden und ein eigenes Passwort wählen.
 
+## Musik, Fotos, Geschichte
+- Die Musik startet beim Öffnen des Umschlags. Enthalten ist Pachelbels Kanon in D (gemeinfrei) in eigenem Arrangement, erzeugt mit der Klangbibliothek FluidR3 (MIT-Lizenz). Eigene Datei: MP3 nach `musik/` legen und in `config.js` eintragen. Für bekannte Songs braucht ihr eine Lizenz (GEMA und Rechteinhaber).
+- Fotos und Geschichte erscheinen, sobald `fotos` und `geschichte` in `config.js` gefüllt sind.
+
 ## Betrieb
 - Persönlicher Link: `?e=…`, wird in der Verwaltung erzeugt. Der allgemeine Link ohne `e` funktioniert, solange `offen` auf `true` steht.
 - Passwort vergessen: neues Startpasswort in `einstellungen.php` eintragen.

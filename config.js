@@ -18,13 +18,20 @@ window.EINLADUNG = {
 
   text: "Wir haben uns gefunden, und jetzt sagen wir Ja. Diesen Tag möchten wir mit den Menschen verbringen, die uns am Herzen liegen. Feiert mit uns, lacht mit uns und tanzt mit uns bis in die Nacht.",
 
+  // Letzter Wert ist das Bild: glaeser, ringe, torte, teller oder tanz
   ablauf: [
-    ["14:00", "Empfang", "Ankommen, anstoßen, umarmen"],
-    ["15:00", "Trauung", "Im Garten unter den Linden"],
-    ["16:30", "Kaffee und Torte", "Dazu Fotos mit euch allen"],
-    ["18:30", "Abendessen", "Lange Tafeln, gutes Essen"],
-    ["21:00", "Party", "Erster Tanz, dann gehört die Fläche euch"],
+    ["14:00", "Empfang", "Ankommen, anstoßen, umarmen", "glaeser"],
+    ["15:00", "Trauung", "Im Garten unter den Linden", "ringe"],
+    ["16:30", "Kaffee und Torte", "Dazu Fotos mit euch allen", "torte"],
+    ["18:30", "Abendessen", "Lange Tafeln, gutes Essen", "teller"],
+    ["21:00", "Party", "Erster Tanz, dann gehört die Fläche euch", "tanz"],
   ],
+
+  // Eure Geschichte, z. B. ["2021", "Kennengelernt", "Auf einer Feier in Köln."]. Leer = Bereich ausgeblendet
+  geschichte: [],
+
+  // Eure Bilder, z. B. ["fotos/wir.jpg", "Beschreibung des Bildes"]. Leer = Bereich ausgeblendet
+  fotos: [],
 
   infos: [
     ["Dresscode", "Festlich und sommerlich. Weiß überlassen wir der Braut.", ["#5b1030", "#d9304c", "#f29aa9", "#f7c948", "#47704a"]],
@@ -45,6 +52,7 @@ window.EINLADUNG = {
     email: "",
   },
 
-  // Eigene MP3 in den Ordner legen und Dateinamen eintragen. Leer = eingebaute Spieluhr.
-  musik: "",
+  // Startet beim Öffnen des Umschlags. Eigene MP3 möglich, leer = keine Musik.
+  // Pachelbel, Kanon in D: gemeinfrei, eigenes Arrangement
+  musik: "musik/kanon-in-d.mp3",
 };
