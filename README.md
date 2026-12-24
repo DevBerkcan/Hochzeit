@@ -21,6 +21,7 @@ Den Inhalt von `server/` auf einen Webspace mit PHP 8.1+, `pdo_sqlite` und SSL l
 ## Einladen und sehen, wer geöffnet hat
 In der Verwaltung hat jeder Gast „Einladen“ mit WhatsApp, SMS, E-Mail, gedruckter Karte oder „Persönlich eingeladen“. „Karten drucken“ und „E-Mails senden“ erledigen viele Gäste auf einmal.
 - **Geöffnet:** Die Verwaltung zeigt, wann der persönliche Link geladen und wann der Umschlag geöffnet wurde. Es zählt der Link, nicht die Person: Wird er weitergeleitet, zählt das ebenfalls. Eure eigenen Aufrufe zählen nicht, solange ihr angemeldet seid. Ob nur die E-Mail geöffnet wurde, wird bewusst nicht gemessen.
+- **Der Reihe nach:** Der Knopf über der Liste geht alle noch nicht eingeladenen Gäste durch. In den Filtern „Offen“ und „Nicht geöffnet“ erinnert er stattdessen. „Doch nicht gesendet“ nimmt den letzten Eintrag zurück.
 - **Karten:** A6, vier pro A4-Blatt oder einzeln. Vorher in `config.js` bei `adresse` die endgültige Adresse eintragen, denn gedruckte QR-Codes lassen sich nicht mehr ändern. Beim Drucken „Ränder: keine“ und 100 % wählen.
 - **E-Mails:** Ein Postfach auf der eigenen Domain anlegen und in Vercel eintragen: `SMTP_URL` als `smtps://NUTZER:PASSWORT@SERVER:465` (Sonderzeichen in Nutzer und Passwort URL-kodiert, `@` ist `%40`) und `ABSENDER` als Adresse des Postfachs. SPF und DKIM aktivieren, sonst landen E-Mails leicht im Spam. Zuerst an euch selbst testen. Leer = E-Mails öffnen sich im eigenen Mailprogramm.
 

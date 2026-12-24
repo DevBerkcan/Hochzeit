@@ -250,6 +250,12 @@ if ($a === 'verschickt' && $post) {
     foreach (array_slice((array)($ein['ids'] ?? []), 0, 1000) as $id) if (is_numeric($id)) eingeladen((int)$id, text('kanal', 20));
     raus(['ok' => true]);
 }
+if ($a === 'zurueck' && $post) { // doch nicht gesendet: Einladung oder letzte Erinnerung zurücknehmen
+    $id = zahl('id', 0, PHP_INT_MAX);
+    if (!empty($ein['neu'])) frage("UPDATE gaeste SET verschickt='', kanal='', erinnert='' WHERE id=?", [$id]);
+    else frage('UPDATE gaeste SET erinnert=? WHERE id=?', [preg_match('/^\d{4}-\d\d-\d\dT[\d:.+Z-]{5,20}$/', text('erinnert', 40)) ? text('erinnert', 40) : '', $id]);
+    raus(['ok' => true]);
+}
 if ($a === 'mail' && $post) {
     if ($absender === '') fehler('Der E-Mail-Versand ist noch nicht eingerichtet: absender in einstellungen.php eintragen.');
     $g = frage('SELECT * FROM gaeste WHERE id=?', [zahl('id', 0, PHP_INT_MAX)])->fetch() ?: fehler('Eintrag nicht gefunden', 404);

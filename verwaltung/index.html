@@ -39,6 +39,7 @@
       <button class="btn line" type="button" id="kartenAuf">Karten drucken</button>
       <button class="btn line" type="button" id="mailsAuf">E-Mails senden</button>
     </div>
+    <button class="btn serie" type="button" id="serie" hidden></button>
     <ul id="gaeste"></ul>
     <section id="kueche"></section>
     <p class="fuss"><a class="btn line" id="csv" href="../api.php?a=csv">Als Excel-Liste laden</a></p>
@@ -71,10 +72,12 @@
   <div class="tasten"><button class="btn">Gäste anlegen</button><button class="btn line" type="button" data-zu>Abbrechen</button></div>
 </form></dialog>
 <dialog id="ein" aria-labelledby="einT">
+  <p id="einStand" hidden></p>
   <h2 id="einT"></h2><p id="einSpur"></p>
   <div id="wege"></div>
   <p class="err" id="einErr" role="alert"></p>
-  <div class="tasten"><button class="btn line" type="button" data-zu>Schließen</button></div>
+  <p id="einZuletzt" role="status" hidden><span></span> <button type="button" id="einZurueck">Doch nicht gesendet</button></p>
+  <div class="tasten"><button class="btn line" type="button" id="einWeiter" hidden>Überspringen</button><button class="btn line" type="button" id="einZu" data-zu>Schließen</button></div>
 </dialog>
 
 <dialog id="karten" class="breit" aria-labelledby="karT"><form id="karF">

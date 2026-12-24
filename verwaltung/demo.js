@@ -18,6 +18,7 @@ window.API = async (a, d) => {
   if (a === "loeschen") l = l.filter(x => x.id !== d.id);
   const ein = (id, k) => { const x = l.find(y => y.id === id), t = new Date().toISOString(); if (x.verschickt) x.erinnert = t; else { x.verschickt = t; x.kanal = k; } };
   if (a === "verschickt") d.ids.forEach(i => ein(i, d.kanal));
+  if (a === "zurueck") Object.assign(l.find(x => x.id === d.id), d.neu ? { verschickt: "", kanal: "", erinnert: "" } : { erinnert: d.erinnert });
   if (a === "mail") ein(d.id, "E-Mail");
   const neu = () => { const x = g(Date.now() + l.length, "", 2, "offen", 0, [], "", "", "", "", ""); l.push(x); return x; };
   if (a === "speichern") {

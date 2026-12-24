@@ -7,7 +7,7 @@ const basis = new URL(C.adresse ? C.adresse.replace(/\/*$/, "/") : "../", locati
 let G = [], mailGeht = false, istDemo = false, filter = "alle", offenId = 0, neuesPw = false;
 
 let api = async (a, daten) => {
-  const r = await fetch(`../api.php?a=${a}`, daten ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) } : {});
+  const r = await fetch(`../api.php?a=${a}`, daten ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten), keepalive: a === "verschickt" } : {});
   const j = await r.json().catch(() => ({ fehler: "Der Server antwortet nicht richtig. Bitte ladet die Seite neu." }));
   if (!r.ok || j.fehler) throw Object.assign(new Error(j.fehler || "Unbekannter Fehler"), { code: r.status, demo: j.demo });
   return j;
@@ -91,6 +91,8 @@ const zeichne = () => {
   const l = G.filter(g => FILTER[filter](g) && (g.name + " " + g.notiz).toLocaleLowerCase("de").includes(q));
   $("gaeste").innerHTML = l.map(zeile).join("") || (G.length ? `<li class="leer">Kein Gast passt zu dieser Auswahl.</li>` : `<li class="leer"><h2>Eure Liste ist noch leer</h2><p>Fügt eure Gästeliste ein oder legt den ersten Gast an. Jeder Eintrag bekommt einen persönlichen Link zur Einladung.</p></li>`);
 
+  const n = reihe().length;
+  $("serie").hidden = n < 2; $("serie").textContent = `${n} Gäste der Reihe nach ${erinnern() ? "erinnern" : "einladen"}`;
   const z = {};
   ja.forEach(g => { for (let i = 0; i < g.personen; i++) { const k = g.menue?.[i] || "Ohne Angabe"; z[k] = (z[k] || 0) + 1; } });
   const ml = Object.entries(z).sort((a, b) => (a[0] === "Ohne Angabe") - (b[0] === "Ohne Angabe") || b[1] - a[1]), top = Math.max(1, ...ml.map(x => x[1]));
@@ -111,30 +113,59 @@ $("gaeste").onclick = async e => {
   } else if (e.target.closest("[data-w]")) einladen(g);
 };
 
-/* Einen Gast einladen: WhatsApp, SMS, E-Mail, Karte oder persönlich */
-let wer = null;
+/* Einen Gast einladen: WhatsApp, SMS, E-Mail, Karte oder persönlich. Im Serienmodus folgt danach der nächste. */
+let wer = null, serie = null, beschaeftigt = false;
+const erinnern = () => filter === "zu" || filter === "offen";
+const reihe = () => G.filter(erinnern() ? g => g.verschickt && FILTER[filter](g) : FILTER.neu);
 const einladen = g => {
   wer = g; $("einErr").textContent = "";
   $("einT").textContent = `${g.name} ${g.verschickt ? "erinnern" : "einladen"}`; $("einSpur").innerHTML = spur(g);
   const w = (tag, k, t, d) => `<${tag} data-weg="${k}"><strong>${t}</strong><span>${esc(d)}</span></${tag.split(" ")[0]}>`;
   $("wege").innerHTML = w(`a target="_blank" rel="noopener" href="${esc(wa(g))}"`, "WhatsApp", "WhatsApp", g.telefon ? `Nachricht an ${g.telefon}` : "Kontakt in WhatsApp auswählen") +
     w(`a href="${esc(sms(g))}"`, "SMS", "SMS", g.telefon ? `Nachricht an ${g.telefon}` : "Nummer im Handy auswählen") +
-    (!g.email ? w('button type="button"', "adresse", "E-Mail", "Adresse fehlt noch, jetzt eintragen") : mailGeht ? w('button type="button"', "senden", "E-Mail jetzt senden", `Geht direkt an ${g.email}`) : w(`a href="${esc(mailto(g))}"`, "E-Mail", "E-Mail", `Öffnet euer Mailprogramm für ${g.email}`)) +
-    w('button type="button"', "druck", "Karte drucken", "Mit Namen und eigenem QR-Code") +
+    (!g.email ? serie ? "" : w('button type="button"', "adresse", "E-Mail", "Adresse fehlt noch, jetzt eintragen") : mailGeht ? w('button type="button"', "senden", "E-Mail jetzt senden", `Geht direkt an ${g.email}`) : w(`a href="${esc(mailto(g))}"`, "E-Mail", "E-Mail", `Öffnet euer Mailprogramm für ${g.email}`)) +
+    (serie ? "" : w('button type="button"', "druck", "Karte drucken", "Mit Namen und eigenem QR-Code")) +
     w('button type="button"', "Persönlich", g.verschickt ? "Persönlich erinnert" : "Persönlich eingeladen", "Am Telefon oder beim Treffen, nur eintragen");
-  $("ein").showModal();
+  $("einStand").hidden = $("einWeiter").hidden = !serie; $("einZu").textContent = serie ? "Beenden" : "Schließen";
+  if (serie) $("einStand").textContent = `${serie.nr + 1} von ${serie.ids.length}`;
+  const v = serie?.vorher; $("einZuletzt").hidden = !v;
+  if (v) $("einZuletzt").firstElementChild.textContent = `${v.name} ist als ${v.verschickt ? "erinnert" : "eingeladen"} eingetragen.`;
+  if (!$("ein").open) $("ein").showModal();
+  $("ein").scrollTop = 0;
+};
+const naechster = () => {
+  while (++serie.nr < serie.ids.length) { const g = G.find(x => +x.id === serie.ids[serie.nr]); if (g && g.status === "offen") return einladen(g); }
+  const { fertig, vorher } = serie;
+  if (vorher) { // letzter Gast: Rückgängig bleibt noch möglich
+    serie.nr = serie.ids.length; $("einT").textContent = "Alle durch"; $("einSpur").textContent = `${fertig} ${fertig === 1 ? "Gast" : "Gäste"} in dieser Runde eingetragen.`;
+    $("wege").innerHTML = $("einErr").textContent = ""; $("einStand").hidden = $("einWeiter").hidden = true; $("einZu").textContent = "Fertig"; $("einZuletzt").hidden = false;
+    $("einZuletzt").firstElementChild.textContent = `${vorher.name} ist als ${vorher.verschickt ? "erinnert" : "eingeladen"} eingetragen.`;
+  } else $("ein").close();
+};
+$("serie").onclick = () => { serie = { ids: reihe().map(g => +g.id), nr: -1, fertig: 0, vorher: null }; naechster(); };
+$("einWeiter").onclick = () => { if (!beschaeftigt) { serie.vorher = null; naechster(); } };
+$("ein").onclose = () => serie = null;
+$("einZurueck").onclick = async () => {
+  if (beschaeftigt) return; beschaeftigt = true;
+  const v = serie.vorher;
+  try { await api("zurueck", { id: v.id, neu: !v.verschickt, erinnert: v.erinnert }); await laden(); if (serie) { serie.vorher = null; serie.fertig--; serie.nr = serie.ids.indexOf(+v.id) - 1; naechster(); } }
+  catch (x) { $("einErr").textContent = x.message; }
+  beschaeftigt = false;
 };
 $("wege").onclick = async e => {
   const b = e.target.closest("[data-weg]"); if (!b) return;
+  if (beschaeftigt) { e.preventDefault(); return; }
   const k = b.dataset.weg, g = wer;
   if (k === "adresse") { $("ein").close(); oeffne(g); $("eMail").focus(); return; }
   if (k === "druck") { $("ein").close(); kartenAuf(g); return; }
-  b.disabled = true;
+  beschaeftigt = true;
   try {
     if (k === "senden") { await sende(g, mailText(g.verschickt)); toast(istDemo ? "Vorschau: Es wurde nichts gesendet" : `E-Mail an ${g.email} übergeben`); }
     else await api("verschickt", { ids: [g.id], kanal: k });
-    $("ein").close(); await laden();
-  } catch (x) { $("einErr").textContent = x.message; b.disabled = false; }
+    await laden();
+    if (serie) { serie.vorher = k === "senden" ? null : g; serie.fertig++; naechster(); } else $("ein").close();
+  } catch (x) { $("einErr").textContent = x.message; }
+  beschaeftigt = false;
 };
 
 /* Karten mit QR-Code */

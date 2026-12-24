@@ -90,3 +90,6 @@ body>:not(#druck){display:none!important}#druck{display:block}body{background:#f
 .a4 .karte{outline:.15mm dashed #a0a389;outline-offset:-.08mm}
 }
 @media(max-width:480px){#karBild{padding:12px}#karBild .karte{zoom:.56}}
+.serie{display:block;width:100%;margin:0 0 18px;padding:15px 20px;font-size:17px}
+#einStand{font-weight:700;color:var(--akzent);margin-bottom:4px}
+#einZuletzt{margin-top:16px;padding:10px 14px;background:var(--hell);border-radius:8px;font-size:15px;overflow-wrap:anywhere}#einZuletzt button{border:0;background:none;padding:10px 0;font:700 15px Mulish,sans-serif;color:var(--dunkel);text-decoration:underline;cursor:pointer}
