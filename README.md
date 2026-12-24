@@ -31,6 +31,8 @@ Den Inhalt von `server/` auf einen Webspace mit PHP 8.1+, `pdo_sqlite` und SSL l
 2. `/betreiber/` öffnen, „Paar anlegen“, Zugangslink schicken. Er gilt 30 Tage und einmal.
 3. Das Paar gestaltet im Studio. Alles wird als Entwurf gespeichert. Online geht es erst nach „erhalten“ im Betreiber-Bereich und „Veröffentlichen“ im Studio.
 
+Der Preis lässt sich pro Paar festlegen, beim Anlegen oder später über „Preis“. Leer gilt der Standardpreis. Bei einem anderen Preis erscheint der allgemeine Zahlungslink nicht, dafür kann das Paar einen eigenen bekommen.
+
 Passwort vergessen: neuen Zugangslink erstellen. Fotos liegen verkleinert in der Datenbank, rund 0,2 bis 0,5 MB pro Bild.
 Der Webspace mit PHP kann nur eine einzelne Einladung ohne Studio.
 
