@@ -3,7 +3,7 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { FARBEN, faerbe } from "./lib/farben.mjs";
 mkdirSync("dist", { recursive: true });
-for (const d of ["404.html", "app.js", "szenen.js", "style.css", "symbol.svg", "symbol.png", "vorschau.jpg", "fonts", "fotos", "musik", "rechtliches", "verwaltung", "studio", "betreiber", "start"]) cpSync(d, `dist/${d}`, { recursive: true });
+for (const d of ["404.html", "app.js", "szenen.js", "style.css", "symbol.svg", "symbol.png", "vorschau.jpg", "fonts", "fotos", "musik", "rechtliches", "verwaltung", "studio", "betreiber"]) cpSync(d, `dist/${d}`, { recursive: true });
 for (const f of Object.keys(FARBEN)) {
   mkdirSync(`dist/farben/${f}`, { recursive: true });
   for (const d of ["style.css", "app.js", "szenen.js", "symbol.svg", "verwaltung/verwaltung.css", "verwaltung/karte.svg"])

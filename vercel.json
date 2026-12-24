@@ -7,6 +7,13 @@
   "buildCommand": "node bauen.mjs",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/start/",
+      "destination": "https://gentle-weddings.vercel.app/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/",

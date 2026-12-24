@@ -22,7 +22,7 @@ Den Inhalt von `server/` auf einen Webspace mit PHP 8.1+, `pdo_sqlite` und SSL l
 | Adresse | Für wen |
 |---|---|
 | `/betreiber/` | Ihr: Paare anlegen, Zahlung vermerken, sperren, löschen, Preis und Zahlungslink |
-| `/start/` | Verkaufsseite. Selbst anmelden geht erst, wenn ihr es im Betreiber-Bereich einschaltet |
+| `/start/` | leitet auf die Verkaufsseite https://gentle-weddings.vercel.app/ um (eigenes Repo `landingpage_hochzeit`). Ziel steht in `vercel.json` |
 | `/e/beispiel/` | Muster mit erfundenem Paar |
 | `/e/<paar>/` | Einladung eines Kunden, `/studio/` zum Gestalten, `/verwaltung/` für Gäste |
 | `/`, `/studio/`, `/verwaltung/` | Eure eigene Einladung |

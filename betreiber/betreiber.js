@@ -55,10 +55,10 @@ $("kunden").onclick = async e => {
 $("fPreis").onsubmit = async e => { e.preventDefault(); try { await api("b-preis", { id: weg.id, preis: $("pPreis").value, zahlungslink: $("pLink").value }); $("dPreis").close(); toast("Preis gespeichert"); await laden(); } catch (x) { $("preisErr").textContent = x.message; } };
 $("fWeg").onsubmit = async e => { e.preventDefault(); try { await api("b-loeschen", { id: weg.id, slug: $("wegS").value.trim() }); $("dWeg").close(); toast("Gelöscht"); await laden(); } catch (x) { $("wegErr").textContent = x.message; } };
 const W = { wName: "name", wStr: "strasse", wOrt: "ort", wMail: "email", wTel: "telefon" };
-$("werte").onclick = () => { $("wPreis").value = D.preis; $("wLink").value = D.zahlungslink; $("wReg").checked = D.registrierung; for (const i in W) $(i).value = D.anbieter[W[i]] || ""; $("werteErr").textContent = ""; $("dWerte").showModal(); };
+$("werte").onclick = () => { $("wPreis").value = D.preis; $("wLink").value = D.zahlungslink; for (const i in W) $(i).value = D.anbieter[W[i]] || ""; $("werteErr").textContent = ""; $("dWerte").showModal(); };
 $("fWerte").onsubmit = async e => {
   e.preventDefault(); $("werteErr").textContent = "";
-  try { await api("b-werte", { preis: $("wPreis").value, zahlungslink: $("wLink").value, registrierung: $("wReg").checked, anbieter: Object.fromEntries(Object.entries(W).map(([i, k]) => [k, $(i).value])) }); $("dWerte").close(); toast("Gespeichert"); await laden(); } catch (x) { $("werteErr").textContent = x.message; }
+  try { await api("b-werte", { preis: $("wPreis").value, zahlungslink: $("wLink").value, anbieter: Object.fromEntries(Object.entries(W).map(([i, k]) => [k, $(i).value])) }); $("dWerte").close(); toast("Gespeichert"); await laden(); } catch (x) { $("werteErr").textContent = x.message; }
 };
 laden();
 }

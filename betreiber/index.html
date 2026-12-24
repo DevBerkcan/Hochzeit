@@ -12,7 +12,7 @@
 <body>
 <main id="tor" hidden><form id="login"><h1>Betreiber</h1><p>Hier legt ihr Paare an und schaltet sie frei.</p><label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password" required><p class="err" id="torErr" role="alert"></p><button class="btn">Anmelden</button></form></main>
 <div id="app" hidden>
-  <header><div class="wrap"><div class="kopf"><h1>Einladungen verkaufen</h1><nav><a href="../e/beispiel/" target="_blank">Muster zeigen</a><a href="../start/" target="_blank">Verkaufsseite</a><button type="button" id="logout">Abmelden</button></nav></div><div id="zahlen"></div></div></header>
+  <header><div class="wrap"><div class="kopf"><h1>Einladungen verkaufen</h1><nav><a href="../e/beispiel/" target="_blank">Muster zeigen</a><a href="https://gentle-weddings.vercel.app/" target="_blank" rel="noopener">Verkaufsseite</a><button type="button" id="logout">Abmelden</button></nav></div><div id="zahlen"></div></div></header>
   <main class="wrap"><div class="leiste"><label class="hid" for="suche">Paare suchen</label><input id="suche" type="search" placeholder="Paar oder Adresse suchen"><button class="btn" type="button" id="neu">Paar anlegen</button><button class="btn line" type="button" id="werte">Preis und Angaben</button></div><ul id="kunden"></ul></main>
 </div>
 <dialog id="dNeu" aria-labelledby="neuT"><form id="fNeu"><h2 id="neuT">Paar anlegen</h2>
@@ -29,7 +29,6 @@
   <label for="wPreis">Standardpreis pro Einladung in Euro</label><input id="wPreis" type="number" min="1" max="100000" inputmode="numeric" required>
   <label for="wLink">Zahlungslink</label><input id="wLink" type="url" maxlength="300" placeholder="https://buy.stripe.com/… oder PayPal"><p class="klein2">Gilt für den Standardpreis. Leer = das Paar sieht nur eure Kontaktdaten.</p>
   <label for="wName">Anbieter</label><input id="wName" maxlength="120"><label for="wStr">Straße und Hausnummer</label><input id="wStr" maxlength="120"><label for="wOrt">PLZ und Ort</label><input id="wOrt" maxlength="120"><label for="wMail">E-Mail</label><input id="wMail" type="email" maxlength="200"><label for="wTel">Telefon</label><input id="wTel" type="tel" maxlength="40">
-  <label class="haken"><input type="checkbox" id="wReg"> Paare dürfen sich auf der Verkaufsseite selbst anmelden</label>
   <p class="err" id="werteErr" role="alert"></p><div class="tasten"><button class="btn">Speichern</button><button class="btn line" type="button" data-zu>Abbrechen</button></div></form></dialog>
 <dialog id="dPreis" aria-labelledby="preisT"><form id="fPreis"><h2 id="preisT"></h2>
   <div class="zweig"><div><label for="pPreis">Preis in Euro</label><input id="pPreis" type="number" min="1" max="999999" step="1" inputmode="numeric"></div><div><label for="pLink">Eigener Zahlungslink</label><input id="pLink" type="url" maxlength="300" placeholder="https://…"></div></div>
