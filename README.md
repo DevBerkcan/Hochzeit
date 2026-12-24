@@ -24,6 +24,12 @@ Benötigt PHP 8.1 oder neuer mit `pdo_sqlite` und ein SSL-Zertifikat. Eine Daten
 2. „Deployments → Redeploy“ auslösen.
 3. `/verwaltung/` öffnen, mit dem Startpasswort anmelden und ein eigenes Passwort wählen.
 
+## Einladen und sehen, wer geöffnet hat
+In der Verwaltung hat jeder Gast „Einladen“ mit WhatsApp, SMS, E-Mail, gedruckter Karte oder „Persönlich eingeladen“. „Karten drucken“ und „E-Mails senden“ erledigen viele Gäste auf einmal.
+- **Geöffnet:** Die Verwaltung zeigt, wann der persönliche Link geladen und wann der Umschlag geöffnet wurde. Es zählt der Link, nicht die Person: Wird er weitergeleitet, zählt das ebenfalls. Eure eigenen Aufrufe zählen nicht, solange ihr angemeldet seid. Ob nur die E-Mail geöffnet wurde, wird bewusst nicht gemessen.
+- **Karten:** A6, vier pro A4-Blatt oder einzeln. Vorher in `config.js` bei `adresse` die endgültige Adresse eintragen, denn gedruckte QR-Codes lassen sich nicht mehr ändern. Beim Drucken „Ränder: keine“ und 100 % wählen.
+- **E-Mails:** Bei netcup ein Postfach auf der eigenen Domain anlegen und in `einstellungen.php` als `absender` eintragen. SPF und DKIM für die Domain aktivieren, sonst landen E-Mails leicht im Spam. Zuerst an euch selbst testen. Leer = E-Mails öffnen sich im eigenen Mailprogramm.
+
 ## Neues Paar einrichten
 1. Repo kopieren, `config.js` ausfüllen und `beispiel: false` setzen.
 2. Titel und Vorschautext oben in `index.html` anpassen.
@@ -38,6 +44,6 @@ Benötigt PHP 8.1 oder neuer mit `pdo_sqlite` und ein SSL-Zertifikat. Eine Daten
 - Passwort vergessen: neues Startpasswort in `einstellungen.php` eintragen.
 - Sicherung: `daten/gaeste-….sqlite` herunterladen. Bei Updates diesen Ordner und `einstellungen.php` nicht überschreiben.
 - Nach der Hochzeit den Ordner löschen, dann sind alle Gästedaten weg.
-- Vor dem Start Impressum und Datenschutzhinweise ergänzen.
+- Vor dem Start Impressum und Datenschutzhinweise ergänzen. Dort auch erwähnen, dass das Öffnen persönlicher Links gespeichert wird.
 
 Alles auf einem Webspace ohne Vercel geht auch: den Inhalt von `server/` neben `index.html` legen und `schluessel` leer lassen.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gästeverwaltung</title>
-<meta name="claude:search" content="Gästeverwaltung zu einer digitalen Hochzeitseinladung. Das Paar sieht Zusagen, Absagen und Menüs, legt Gäste mit persönlichem Link an und verschickt Einladungen über WhatsApp. RSVP-Dashboard, Gästeliste in Rosa und Weinrot.">
+<meta name="claude:search" content="Gästeverwaltung zu einer digitalen Hochzeitseinladung. Das Paar sieht Zusagen, Absagen und Menüs, lädt per WhatsApp, SMS, E-Mail oder gedruckter QR-Karte ein und sieht, wer die Einladung geöffnet hat. RSVP-Dashboard, Gästeliste in Rosa und Weinrot.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="verwaltung.css">
@@ -35,6 +35,8 @@
       <label class="hid" for="suche">Gäste suchen</label><input id="suche" type="search" placeholder="Name suchen">
       <button class="btn" type="button" id="neu">Gast anlegen</button>
       <button class="btn line" type="button" id="liste">Liste einfügen</button>
+      <button class="btn line" type="button" id="kartenAuf">Karten drucken</button>
+      <button class="btn line" type="button" id="mailsAuf">E-Mails senden</button>
     </div>
     <ul id="gaeste"></ul>
     <section id="kueche"></section>
@@ -46,7 +48,9 @@
   <h2 id="dlgT"></h2>
   <label for="eName">Name auf der Einladung</label><input id="eName" maxlength="120" placeholder="Familie Yılmaz">
   <div class="zwei"><div><label for="eMax">Plätze</label><input id="eMax" type="number" inputmode="numeric" min="1" max="20"></div>
-  <div><label for="eTel">Telefon für WhatsApp</label><input id="eTel" type="tel" maxlength="40" placeholder="0170 1234567"></div></div>
+  <div><label for="eTel">Telefon</label><input id="eTel" type="tel" maxlength="40" placeholder="0170 1234567"></div></div>
+  <label for="eMail">E-Mail</label><input id="eMail" type="email" maxlength="200" placeholder="familie@beispiel.de">
+  <label for="eKanal">Eingeladen</label><select id="eKanal"><option value="">Noch nicht eingeladen</option><option value="WhatsApp">Per WhatsApp</option><option value="SMS">Per SMS</option><option value="E-Mail">Per E-Mail</option><option value="Karte">Mit gedruckter Karte</option><option value="Persönlich">Persönlich oder am Telefon</option></select>
   <label for="eNotiz">Eigene Notiz</label><input id="eNotiz" maxlength="500" placeholder="Nur für euch sichtbar">
   <label for="eStatus">Antwort</label><select id="eStatus"><option value="offen">Noch offen</option><option>Zusage</option><option>Absage</option></select>
   <div id="eZusage"><label for="ePers">Personen, die kommen</label><input id="ePers" type="number" inputmode="numeric" min="1" max="20">
@@ -60,14 +64,44 @@
 
 <dialog id="imp" aria-labelledby="impT"><form id="impF">
   <h2 id="impT">Gästeliste einfügen</h2>
-  <p>Ein Eintrag pro Zeile. Plätze und Telefon sind freiwillig, getrennt mit Semikolon. Kopieren aus Excel geht auch.</p>
-  <label for="impText">Gäste</label><textarea id="impText" rows="8" placeholder="Familie Yılmaz; 4; 0170 1234567&#10;Lena und Tom; 2"></textarea>
+  <p>Ein Eintrag pro Zeile. Plätze, Telefon und E-Mail sind freiwillig, getrennt mit Semikolon. Kopieren aus Excel geht auch.</p>
+  <label for="impText">Gäste</label><textarea id="impText" rows="8" placeholder="Familie Yılmaz; 4; 0170 1234567; yilmaz@beispiel.de&#10;Lena und Tom; 2"></textarea>
   <p class="err" id="impErr" role="alert"></p>
   <div class="tasten"><button class="btn">Gäste anlegen</button><button class="btn line" type="button" data-zu>Abbrechen</button></div>
 </form></dialog>
+<dialog id="ein" aria-labelledby="einT">
+  <h2 id="einT"></h2><p id="einSpur"></p>
+  <div id="wege"></div>
+  <p class="err" id="einErr" role="alert"></p>
+  <div class="tasten"><button class="btn line" type="button" data-zu>Schließen</button></div>
+</dialog>
+
+<dialog id="karten" class="breit" aria-labelledby="karT"><form id="karF">
+  <h2 id="karT">Karten drucken</h2>
+  <p>Jede Karte trägt den Namen und einen eigenen QR-Code. So seht ihr auch bei gedruckten Einladungen, wer sie geöffnet hat.</p>
+  <div class="zweig"><div><label for="karWer">Für wen</label><select id="karWer"></select></div>
+  <div><label for="karWie">Papier</label><select id="karWie"><option value="a4">A4, vier Karten zum Ausschneiden</option><option value="a6">A6, eine Karte pro Seite</option></select></div></div>
+  <div id="karBild"></div>
+  <p class="klein2" id="karZiel"></p>
+  <label class="haken"><input type="checkbox" id="karMerk"> Diese Gäste als eingeladen eintragen</label>
+  <p class="err" id="karErr" role="alert"></p>
+  <div class="tasten"><button class="btn" id="karDruck">Drucken</button><button class="btn line" type="button" data-zu>Schließen</button></div>
+</form></dialog>
+
+<dialog id="mails" aria-labelledby="maiT"><form id="maiF">
+  <h2 id="maiT">E-Mails senden</h2>
+  <p id="maiInfo"></p>
+  <label for="maiWer">Für wen</label><select id="maiWer"></select>
+  <label for="maiText">Nachricht</label><textarea id="maiText" rows="4" maxlength="2000"></textarea>
+  <p class="klein2">Anrede, Knopf zur Einladung und eure Namen kommen automatisch dazu.</p>
+  <p class="err" id="maiErr" role="alert"></p>
+  <div class="tasten"><button class="btn" id="maiLos">Senden</button><button class="btn line" type="button" data-zu>Schließen</button></div>
+</form></dialog>
 <p id="toast" role="status"></p>
 
+<div id="druck" aria-hidden="true"></div>
 <script src="../config.js"></script>
+<script src="qrcode.js"></script>
 <script src="verwaltung.js"></script>
 </body>
 </html>

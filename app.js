@@ -183,11 +183,15 @@ const merke = () => { zeige(); try { sessionStorage[KEY] = JSON.stringify({ m: w
 setP(2);
 try { const d = JSON.parse(sessionStorage[KEY]); entwurf = true; $("nein").checked = d.nein; setP(d.p); menue(d.p, d.m || []); felder.forEach((i, k) => $(i).value = d.f[k] || $(i).value); } catch {}
 zeige();
+/* Meldet dem Paar, dass die persönliche Einladung angesehen oder der Umschlag geöffnet wurde */
+const melde = auf => { if (token && C.rsvp.endpoint) fetch(`${C.rsvp.endpoint}?a=gesehen`, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, auf }) }).catch(() => {}); };
+$("open").addEventListener("click", () => melde(true));
 /* Persönlicher Link (?e=…) oder frühere Antwort: Daten vom Server holen */
 if (token && C.rsvp.endpoint) fetch(`${C.rsvp.endpoint}?e=${encodeURIComponent(token)}`).then(async r => {
   if (r.status === 404) { token = ""; if (!persoenlich) try { localStorage.removeItem(KEY); } catch {} }
   if (!r.ok) return;
   const g = await r.json();
+  melde(false); $("gelesen").hidden = false;
   C.rsvp.maxPersonen = +g.max;
   if (g.eingeladen) { $("gast").textContent = `Für ${g.name}`; $("name").readOnly = true; }
   $("name").value = g.name;

@@ -3,6 +3,10 @@ window.EINLADUNG = {
   // true zeigt den Hinweis "Beispielangaben" an. Auf false setzen, sobald alles stimmt.
   beispiel: true,
 
+  // Endgültige Adresse der Einladung, z. B. "https://berkcan-alanur.de/". Steht in allen Links und QR-Codes.
+  // Leer = die Adresse, unter der die Verwaltung gerade geöffnet ist
+  adresse: "",
+
   person1: { vorname: "Berk-Can", nachname: "Atesoglu" },
   person2: { vorname: "Alanur", nachname: "Millihuzin" },
 

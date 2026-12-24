@@ -15,4 +15,11 @@ return [
 
     // Höchstzahl Personen pro Antwort über den allgemeinen Link
     'max_personen' => 6,
+
+    // E-Mail-Versand: ein Postfach, das ihr bei netcup auf eurer eigenen Domain angelegt habt,
+    // z. B. 'einladung@eure-domain.de'. Leer = E-Mails öffnen sich im eigenen Mailprogramm.
+    'absender' => '',
+
+    // Wohin Antworten auf die E-Mails gehen. Leer = an den Absender.
+    'antwort_an' => '',
 ];

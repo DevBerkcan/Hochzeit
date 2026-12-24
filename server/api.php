@@ -53,6 +53,16 @@ function db(): PDO {
         nachricht TEXT NOT NULL DEFAULT '', geantwortet TEXT NOT NULL DEFAULT '');
         CREATE TABLE IF NOT EXISTS werte(k TEXT PRIMARY KEY, v TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS versuche(art TEXT, wer TEXT, zeit INTEGER)");
+    if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 1) {
+        $db->exec('BEGIN IMMEDIATE');
+        if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 1) { // ein anderer Aufruf kann schneller gewesen sein
+            foreach (['email', 'kanal', 'erinnert', 'angesehen', 'geoeffnet', 'zuletzt'] as $s) $db->exec("ALTER TABLE gaeste ADD COLUMN $s TEXT NOT NULL DEFAULT ''");
+            $db->exec("ALTER TABLE gaeste ADD COLUMN aufrufe INTEGER NOT NULL DEFAULT 0");
+            $db->exec("UPDATE gaeste SET kanal='WhatsApp' WHERE verschickt<>''");
+            $db->exec('PRAGMA user_version=1');
+        }
+        $db->exec('COMMIT');
+    }
     return $db;
 }
 function frage(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
@@ -89,6 +99,20 @@ function zahl(string $k, int $min, int $max): int {
     global $ein;
     $v = $ein[$k] ?? $min;
     return max($min, min($max, is_numeric($v) ? (int)$v : $min));
+}
+const KANAELE = ['WhatsApp', 'SMS', 'E-Mail', 'Karte', 'Persönlich'];
+function mailadresse(string $v): string { return preg_match('/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/', $v) && filter_var($v, FILTER_VALIDATE_EMAIL) ? $v : ''; }
+/* Erste Einladung hält Weg und Datum fest, jede weitere gilt als Erinnerung */
+function eingeladen(int $id, string $kanal): void {
+    if (!in_array($kanal, KANAELE, true)) fehler('Unbekannter Weg');
+    frage("UPDATE gaeste SET erinnert=CASE WHEN verschickt='' THEN '' ELSE ?1 END, kanal=CASE WHEN verschickt='' THEN ?2 ELSE kanal END, verschickt=CASE WHEN verschickt='' THEN ?1 ELSE verschickt END WHERE id=?3", [gmdate('c'), $kanal, $id]);
+}
+function sitzung(): void {
+    $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    session_name('hochzeit' . substr(md5(__DIR__), 0, 8)); // mehrere Paare auf einer Domain bleiben getrennt
+    session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => $https, 'path' => '/']);
+    ini_set('session.use_strict_mode', '1');
+    session_start();
 }
 function neuerToken(): string { return bin2hex(random_bytes(8)); }
 /** @return array Werte der Antwort in fester Reihenfolge */
@@ -132,12 +156,22 @@ if ($a === '') {
     raus(['ok' => true, 'token' => $token]);
 }
 
+/* Meldet die Seite selbst: beim Laden und beim Öffnen des Umschlags. Vorschau-Abrufe von WhatsApp führen kein
+   JavaScript aus und zählen deshalb nicht. Gespeichert werden nur Zeitpunkte, keine IP und kein Gerät. */
+if ($a === 'gesehen' && $post) {
+    $g = frage('SELECT id,zuletzt FROM gaeste WHERE token=?', [text('token', 40)])->fetch();
+    if (isset($_COOKIE['hochzeit' . substr(md5(__DIR__), 0, 8)])) { sitzung(); if (!empty($_SESSION['rein'])) $g = null; } // das Paar selbst
+    if ($g) {
+        $jetzt = gmdate('c');
+        $neu = $g['zuletzt'] === '' || time() - strtotime($g['zuletzt']) > 1800 ? 1 : 0; // Neuladen ist kein neuer Besuch
+        frage("UPDATE gaeste SET angesehen=CASE WHEN angesehen='' THEN ?1 ELSE angesehen END, geoeffnet=CASE WHEN geoeffnet='' AND CAST(?2 AS INTEGER)=1 THEN ?1 ELSE geoeffnet END, zuletzt=?1, aufrufe=aufrufe+?3 WHERE id=?4", [$jetzt, empty($ein['auf']) ? 0 : 1, $neu, $g['id']]);
+    }
+    raus(['ok' => true]);
+}
+
 /* ---------- Für das Paar ---------- */
-$https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-session_name('hochzeit' . substr(md5(__DIR__), 0, 8)); // mehrere Paare auf einer Domain bleiben getrennt
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => $https, 'path' => '/']);
-ini_set('session.use_strict_mode', '1');
-session_start();
+sitzung();
+$absender = mailadresse((string)($E['absender'] ?? ''));
 
 $start = (string)$E['startpasswort'];
 // Ein neu eingetragenes Startpasswort hebt das eigene Passwort auf
@@ -177,13 +211,17 @@ if ($startGilt) fehler('Bitte zuerst ein eigenes Passwort wählen.', 409);
 if ($a === 'liste') {
     $l = frage('SELECT * FROM gaeste ORDER BY name COLLATE NOCASE')->fetchAll();
     foreach ($l as &$g) $g['menue'] = json_decode($g['menue']);
-    raus(['gaeste' => $l]);
+    raus(['gaeste' => $l, 'mail' => $absender !== '']);
 }
 if ($a === 'speichern' && $post) {
     $name = text('name', 120);
     if ($name === '') fehler('Der Name fehlt.');
     $max = zahl('max', 1, 20);
     $id = zahl('id', 0, PHP_INT_MAX);
+    $email = text('email', 200);
+    if ($email !== '' && !mailadresse($email)) fehler('Die E-Mail-Adresse stimmt nicht.');
+    $kanal = text('kanal', 20);
+    if ($kanal !== '' && !in_array($kanal, KANAELE, true)) fehler('Unbekannter Weg');
     if (!$id) {
         frage('INSERT INTO gaeste(token,name,max) VALUES(?,?,?)', [neuerToken(), $name, $max]);
         $id = (int)db()->lastInsertId();
@@ -191,7 +229,7 @@ if ($a === 'speichern' && $post) {
     $w = ($ein['antwort'] ?? '') === 'offen' ? ['offen', 0, '[]', '', '', ''] : antwort($max);
     $alt = frage('SELECT * FROM gaeste WHERE id=?', [$id])->fetch() ?: fehler('Eintrag nicht gefunden', 404);
     $zeit = $w[0] === 'offen' ? '' : ($alt['geantwortet'] ?: gmdate('c'));
-    frage('UPDATE gaeste SET name=?, max=?, telefon=?, notiz=?, ' . SETZE_ANTWORT . ' WHERE id=?', [$name, $max, text('telefon', 40), text('notiz', 500), ...$w, $zeit, $id]);
+    frage('UPDATE gaeste SET name=?, max=?, telefon=?, email=?, notiz=?, kanal=?, verschickt=?, erinnert=?, ' . SETZE_ANTWORT . ' WHERE id=?', [$name, $max, text('telefon', 40), $email, text('notiz', 500), $kanal, $kanal === '' ? '' : ($alt['verschickt'] ?: gmdate('c')), $kanal === '' ? '' : $alt['erinnert'], ...$w, $zeit, $id]);
     raus(['ok' => true, 'id' => $id]);
 }
 if ($a === 'import' && $post) {
@@ -202,14 +240,37 @@ if ($a === 'import' && $post) {
         $name = mb_substr(trim((string)(is_scalar($g['name'] ?? '') ? $g['name'] ?? '' : '')), 0, 120);
         if ($name === '') continue;
         $tel = mb_substr(trim((string)(is_scalar($g['telefon'] ?? '') ? $g['telefon'] ?? '' : '')), 0, 40);
-        frage('INSERT INTO gaeste(token,name,max,telefon) VALUES(?,?,?,?)', [neuerToken(), $name, max(1, min(20, (int)($g['max'] ?? 2))), $tel]);
+        frage('INSERT INTO gaeste(token,name,max,telefon,email) VALUES(?,?,?,?,?)', [neuerToken(), $name, max(1, min(20, (int)($g['max'] ?? 2))), $tel, mailadresse(trim((string)(is_scalar($g['email'] ?? '') ? $g['email'] ?? '' : '')))]);
         $n++;
     }
     db()->commit();
     raus(['ok' => true, 'anzahl' => $n]);
 }
 if ($a === 'verschickt' && $post) {
-    frage('UPDATE gaeste SET verschickt=? WHERE id=?', [!empty($ein['ja']) ? gmdate('c') : '', zahl('id', 0, PHP_INT_MAX)]);
+    foreach (array_slice((array)($ein['ids'] ?? []), 0, 1000) as $id) if (is_numeric($id)) eingeladen((int)$id, text('kanal', 20));
+    raus(['ok' => true]);
+}
+if ($a === 'mail' && $post) {
+    if ($absender === '') fehler('Der E-Mail-Versand ist noch nicht eingerichtet: absender in einstellungen.php eintragen.');
+    $g = frage('SELECT * FROM gaeste WHERE id=?', [zahl('id', 0, PHP_INT_MAX)])->fetch() ?: fehler('Eintrag nicht gefunden', 404);
+    if (!mailadresse($g['email'])) fehler('Bei diesem Gast fehlt die E-Mail-Adresse.');
+    $basis = text('basis', 300);
+    if (!preg_match('~^https?://[^\s"<>]+$~', $basis)) fehler('Die Adresse der Einladung stimmt nicht.');
+    bremse('mail', 500);
+    $zeile = fn(string $s) => trim(preg_replace('/[\x00-\x1f\x7f]+/', ' ', $s)); // keine zusätzlichen Kopfzeilen
+    $h = fn(string $s) => htmlspecialchars($s, ENT_QUOTES);
+    $paar = $zeile(text('paar', 120)); $text = text('text', 2000); $link = $basis . '?e=' . $g['token'];
+    $antwortAn = mailadresse((string)($E['antwort_an'] ?? '')) ?: $absender;
+    $html = '<!DOCTYPE html><html lang="de"><meta charset="utf-8"><body style="margin:0;background:#f8cdd3;padding:28px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffafa;border:1px solid #c99a4e;border-radius:10px"><tr><td align="center" style="padding:44px 28px;font:17px/1.6 Georgia,serif;color:#3d0a20">'
+        . '<p style="margin:0 0 22px;font:italic 38px/1.2 Georgia,serif;color:#5b1030">' . $h($paar) . '</p><p style="margin:0 0 14px">Hallo ' . $h($g['name']) . ',</p><p style="margin:0 0 28px">' . nl2br($h($text)) . '</p>'
+        . '<a href="' . $h($link) . '" style="display:inline-block;background:#c9243f;color:#ffffff;text-decoration:none;font:bold 16px Arial,sans-serif;padding:15px 28px;border-radius:30px">Einladung öffnen</a>'
+        . '<p style="margin:28px 0 0;font:13px/1.5 Arial,sans-serif;color:#6d4152">Falls der Knopf nicht geht:<br><a href="' . $h($link) . '" style="color:#a3152f;word-break:break-all">' . $h($link) . '</a></p></td></tr></table></td></tr></table></body></html>';
+    $grenze = bin2hex(random_bytes(12)); $b64 = fn(string $s) => chunk_split(base64_encode($s), 76, "\r\n");
+    $teil = fn(string $typ, string $s) => "--$grenze\r\nContent-Type: $typ; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . $b64($s);
+    $kopf = ['From' => mb_encode_mimeheader($paar, 'UTF-8', 'B') . " <$absender>", 'Reply-To' => $antwortAn, 'MIME-Version' => '1.0', 'Content-Type' => "multipart/alternative; boundary=\"$grenze\""];
+    $ok = mail($g['email'], mb_encode_mimeheader($zeile(text('betreff', 150)), 'UTF-8', 'B'), $teil('text/plain', "Hallo {$g['name']},\n\n$text\n\n$link\n\n$paar\n") . $teil('text/html', $html) . "--$grenze--\r\n", $kopf, "-f$absender");
+    if (!$ok) fehler('Der Webspace hat die E-Mail nicht angenommen.', 502);
+    eingeladen((int)$g['id'], 'E-Mail');
     raus(['ok' => true]);
 }
 if ($a === 'loeschen' && $post) {
@@ -223,9 +284,9 @@ if ($a === 'csv') {
     $z = fn($v) => preg_match('/^[=+\-@\t\r]/', (string)$v) ? "'" . $v : (string)$v;
     $f = fopen('php://output', 'w');
     fwrite($f, "\xEF\xBB\xBF");
-    fputcsv($f, ['Name', 'Status', 'Personen', 'Plätze', 'Menüs', 'Essen und Allergien', 'Lied', 'Nachricht', 'Telefon', 'Notiz', 'Verschickt', 'Geantwortet'], ';', '"', '');
+    fputcsv($f, ['Name', 'Status', 'Personen', 'Plätze', 'Menüs', 'Essen und Allergien', 'Lied', 'Nachricht', 'Telefon', 'E-Mail', 'Notiz', 'Eingeladen', 'Weg', 'Link geöffnet', 'Umschlag geöffnet', 'Besuche', 'Geantwortet'], ';', '"', '');
     foreach (frage('SELECT * FROM gaeste ORDER BY name COLLATE NOCASE') as $g)
-        fputcsv($f, array_map($z, [$g['name'], $g['status'], $g['personen'], $g['max'], implode(', ', array_filter(json_decode($g['menue']))), $g['essen'], $g['song'], $g['nachricht'], $g['telefon'], $g['notiz'], substr($g['verschickt'], 0, 10), substr($g['geantwortet'], 0, 10)]), ';', '"', '');
+        fputcsv($f, array_map($z, [$g['name'], $g['status'], $g['personen'], $g['max'], implode(', ', array_filter(json_decode($g['menue']))), $g['essen'], $g['song'], $g['nachricht'], $g['telefon'], $g['email'], $g['notiz'], substr($g['verschickt'], 0, 10), $g['kanal'], substr($g['angesehen'], 0, 10), substr($g['geoeffnet'], 0, 10), $g['aufrufe'], substr($g['geantwortet'], 0, 10)]), ';', '"', '');
     exit;
 }
 fehler('Unbekannte Aktion', 404);
