@@ -51,7 +51,7 @@ window.EINLADUNG = {
 
   // Letzter Wert ist das Bild: kleidung, anreise, bett, geschenk, kinder, kamera oder herz
   infos: [
-    ["Dresscode", "Festlich und sommerlich. Weiß überlassen wir der Braut.", ["#5b1030", "#d9304c", "#f29aa9", "#f7c948", "#47704a"], "kleidung"],
+    ["Dresscode", "Festlich und sommerlich. Weiß überlassen wir der Braut.", ["#39411c", "#7f8c42", "#c5cb99", "#e4cd98", "#f6eadb"], "kleidung"],
     ["Anreise", "Mit dem Auto über die B1 bis zur Lindenallee. Vom Bahnhof Musterstadt fährt um 13:15 Uhr ein Shuttle.", "anreise"],
     ["Übernachten", "Im Hotel am Markt ist bis Ende Mai ein Kontingent reserviert. Nennt bei der Buchung einfach unsere Namen.", "bett"],
     ["Geschenke", "Euer Kommen ist das schönste Geschenk. Wer uns trotzdem etwas schenken möchte: Wir sparen auf unsere Hochzeitsreise.", "geschenk"],
